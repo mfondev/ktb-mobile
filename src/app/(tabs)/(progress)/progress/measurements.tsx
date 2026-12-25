@@ -29,7 +29,7 @@ export default function MeasurementsScreen() {
             <>
               <View style={styles.block}>
                 <Choices label="Which part" value={part} onChange={setPart} options={parts.map(({ key, label }) => ({ value: key, label }))} />
-                {latest === null ? <Text shade="soft">You have not measured this part yet.</Text> : <Text look="giant">{formatLength(latest, unit)}</Text>}
+                {latest === null ? <Text shade="soft">You have not measured this part yet.</Text> : line.length < 2 ? <Text look="giant">{formatLength(latest, unit)}</Text> : null}
                 {line.length > 1 ? <LineChart title={parts.find((item) => item.key === part)?.label ?? ''} points={line} format={(value) => formatLength(value, unit)} formatDate={(at) => showShortDate(at, zone)} /> : null}
               </View>
               <Section title="Entries">{newest.map((entry, index) => <Row key={entry.id} title={showShortDate(entry.measured_at, zone)} about={[...parts.flatMap(({ key, label }) => { const value = entry[key]; return value === null ? [] : [`${label} ${formatLength(value, unit)}`]; }), ...(entry.note ? [entry.note] : [])].join(', ')} onPress={() => router.push({ pathname: '/sheet/measurements', params: { id: entry.id } })} hint="Changes this entry" last={index === newest.length - 1} />)}</Section>

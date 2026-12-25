@@ -51,7 +51,8 @@ export default function ExerciseScreen() {
                     return (
                       <View style={styles.chart}>
                         {measures.length > 1 ? <Choices label="What to show" scroll value={measure} onChange={setChosen} options={measures.map((value) => ({ value, label: names[value] }))} /> : null}
-                        <View><Text look="giant">{show[measure](best)}</Text><Text shade="soft">Your best so far</Text></View>
+                        {/* The chart shows the latest value in large type already, so the best is only added when it is another one. */}
+                        {line.length > 1 && line.at(-1)?.value === best ? null : <View><Text look="giant">{show[measure](best)}</Text><Text shade="soft">Your best so far</Text></View>}
                         {line.length > 1 ? <LineChart points={line} title={`${exercise.name}, ${names[measure].toLowerCase()}`} format={show[measure]} formatDate={(at) => showShortDate(at, zone)} /> : null}
                         {points.slice(0, 5).map((point, index, list) => <Row key={point.session_id} title={showShortDate(point.at, zone)} about={`${point.sets} sets`} end={<Text look="strong">{show[measure](read[measure](point) ?? 0)}</Text>} onPress={() => router.push({ pathname: '/together/summary/[id]', params: { id: point.session_id } })} last={index === list.length - 1} />)}
                       </View>

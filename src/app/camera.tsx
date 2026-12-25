@@ -82,7 +82,7 @@ export default function CameraScreen() {
       <StatusBar style="light" />
       <View style={styles.top}>{close}</View>
       <View style={styles.ask}>
-        <Text look="title" style={styles.white}>Take it with the camera?</Text>
+        <Text look="title" style={styles.white}>{reads ? 'Scan with the camera?' : 'Take it with the camera?'}</Text>
         <Text style={styles.white}>{reads ? 'KTB reads the code and keeps no picture.' : use === 'body' ? 'KTB needs the camera for this. Body photos are private to you.' : 'KTB uses the camera only when you take a photo.'}</Text>
         {permission.canAskAgain ? <Button size="big" onPress={() => void ask()}>Continue</Button> : <Button size="big" onPress={() => void Linking.openSettings()}>Open phone settings</Button>}
         {others}

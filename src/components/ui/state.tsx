@@ -59,7 +59,7 @@ export function Loaded<T>({ query, skeleton, children }: { query: UseQueryResult
   if (data !== undefined)
     return (
       <>
-        {offline ? <Notice tone="offline" quiet>You are offline. This is the last copy on this phone.</Notice> : error ? <Notice tone="error">{explain(error)}</Notice> : null}
+        {offline ? <Notice tone="offline" quiet>You are offline. This is the last copy on this phone.</Notice> : error ? <><Notice tone="error">{explain(error)}</Notice><Button look="secondary" icon="refresh-cw" busy={isFetching} onPress={() => void refetch()}>Try again</Button></> : null}
         {children(data)}
       </>
     );

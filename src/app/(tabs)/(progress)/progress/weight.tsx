@@ -29,7 +29,7 @@ export default function WeightScreen() {
           return (
             <>
               <View style={styles.block}>
-                {last ? <View><Text look="giant">{formatWeight(last.weight_kg, unit)}</Text><Text shade="soft">{showDateTime(last.measured_at, zone)}</Text></View> : null}
+                {last && inSpan.length < 2 ? <View><Text look="giant">{formatWeight(last.weight_kg, unit)}</Text><Text shade="soft">{showDateTime(last.measured_at, zone)}</Text></View> : null}
                 <Choices label="How far back" value={span} onChange={setSpan} options={spans} />
                 {inSpan.length > 1 ? <LineChart height={230} title="Your weight" points={inSpan.map((entry) => ({ at: Date.parse(entry.measured_at), value: entry.weight_kg }))} format={(value) => formatWeight(value, unit)} formatDate={(at) => showShortDate(at, zone)} /> : <Text shade="soft">Two entries in this time make a line.</Text>}
               </View>

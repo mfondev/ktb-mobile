@@ -23,7 +23,7 @@ export default function Bests() {
           return list.length ? (
             <Section key={group} title={muscleLabels[group]}>
               {list.map((item, index) => (
-                <Row key={item.exercise_id} title={item.name} about={`${item.best_weight_kg && item.best_weight_reps ? `${item.best_weight_reps} reps, ` : ''}${showShortDate(item.last_at, zone)}`} end={<View style={styles.end}><Text look="figure" style={styles.best}>{best(item, unit)}</Text></View>} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: item.exercise_id } })} last={index === list.length - 1} />
+                <Row key={item.exercise_id} title={item.name} about={`${item.best_weight_kg && item.best_weight_reps ? `${item.best_weight_reps} reps, ` : ''}last done ${showShortDate(item.last_at, zone)}`} end={<View style={styles.end}><Text look="figure" style={styles.best}>{best(item, unit)}</Text></View>} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: item.exercise_id } })} last={index === list.length - 1} />
               ))}
             </Section>
           ) : null;

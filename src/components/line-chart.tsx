@@ -81,7 +81,7 @@ export function LineChart({ points, format, formatDate, title, height = 200, pla
   return (
     <View style={styles.wrap}>
       <View style={styles.reading} accessible={false}>
-        <Text look="figure">{point ? format(point.value) : ''}</Text>
+        <Text look="giant">{point ? format(point.value) : ''}</Text>
         <Text look="label" shade="soft">{point ? formatDate(point.at) : ''}</Text>
       </View>
       <GestureDetector gesture={slide}>{chart}</GestureDetector>

@@ -18,6 +18,8 @@ interface ScreenProps {
 export function Screen({ children, footer, onRefresh, refreshing = false, gap = space.xxl }: ScreenProps) {
   const colours = useColours();
   const insets = useSafeAreaInsets();
+  // Above the tab bar the safe area ends exactly where the bar begins, so the button needs its own room.
+  const overTabs = insets.bottom > 50;
   return (
     <View style={[styles.fill, { backgroundColor: colours.chalk }]}>
       <KeyboardAwareScrollView
@@ -31,7 +33,7 @@ export function Screen({ children, footer, onRefresh, refreshing = false, gap = 
       </KeyboardAwareScrollView>
       {footer ? (
         <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom - 8 }}>
-          <View style={[styles.footer, { backgroundColor: colours.chalk, borderTopColor: colours.line, paddingBottom: Math.max(insets.bottom, space.md) }]}>{footer}</View>
+          <View style={[styles.footer, { backgroundColor: colours.chalk, borderTopColor: colours.line, paddingBottom: overTabs ? insets.bottom + space.md : Math.max(insets.bottom, space.md) }]}>{footer}</View>
         </KeyboardStickyView>
       ) : null}
     </View>

@@ -50,7 +50,7 @@ export function seed(now = Date.now()): Omit<State, 'version'> {
     const start = startOfDayIn(addDays(today, -daysAgo), zone).getTime() + 18 * hour;
     const when = (minutes: number) => new Date(start + minutes * minute).toISOString();
     const member = (user_id: string) => ({ user_id, state: 'joined' as const, joined_at: when(0), started_at: when(0), finished_at: when(52), note: null, photo_id: null });
-    const plan = ([['Bench press', 45], ['Overhead press', 25], ['Triceps pushdown', 15]] as const).map(([name, first], position) => ({
+    const plan = ([['Bench press', 45], ['Overhead press', 20], ['Triceps pushdown', 12.5]] as const).map(([name, first], position) => ({
       id: fixed('6', index * 10 + position + 1), ...fromLibrary(name), target_sets: 3, target_reps: 10, target_seconds: null, target_weight_kg: first + index * 1.25, note: null,
       position, instructions: libraryExercises.find((item) => item.name === name)?.instructions ?? '', added_by: ada, removed_at: null, created_at: when(0),
     }));
