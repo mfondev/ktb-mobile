@@ -70,6 +70,8 @@ function along(stops: readonly number[], p: number): number {
   return mix(stops[index] ?? 0, stops[index + 1] ?? 0, smooth(part(p, index, index + 1)));
 }
 
+/** Android leaves its navigation bar out of the height of the window. The floor goes on below it. */
+export const belowScreen = 120;
 /** Points per unit of the drawing, so that a small phone shows the same picture. */
 export function unitOf(width: number, height: number): number {
   'worklet';
@@ -127,10 +129,10 @@ export function drawScene(skia: typeof Skia, canvas: SkCanvas, kit: SceneKit, st
   };
 
   // The room: a wall and a floor. The lift floods both with one colour from the middle of the bar.
-  canvas.drawRect(box(0, 0, width, height), fill(colours.wall));
-  canvas.drawRect(box(0, floorY, width, height - floorY), fill(colours.floor));
+  canvas.drawRect(box(0, 0, width, height + belowScreen), fill(colours.wall));
+  canvas.drawRect(box(0, floorY, width, height + belowScreen - floorY), fill(colours.floor));
   const flooded = state.flood > 0;
-  if (flooded) canvas.drawCircle(middle, barY, state.flood * Math.hypot(width, height), fill(colours.flood));
+  if (flooded) canvas.drawCircle(middle, barY, state.flood * Math.hypot(width, height + belowScreen), fill(colours.flood));
 
   /** A soft patch on the floor below something, weaker the higher it hangs. */
   const shadow = (x: number, wide: number, bottom: number) => {

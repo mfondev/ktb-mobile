@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Stage, useSceneKit } from '@/features/onboarding/stage';
 import { lastScene, useLift } from '@/features/onboarding/use-lift';
+import { leave } from '@/lib/leave';
 import { hideSplash } from '@/lib/splash';
 import { usePreferences } from '@/stores/preferences';
 import { useAccess, useColours, useIsDark } from '@/theme';
@@ -52,12 +53,12 @@ export default function Onboarding() {
   const [flooded, setFlooded] = useState(false);
   const kit = useSceneKit();
 
-  const leave = useCallback((lifted: boolean) => {
+  const finish = useCallback((lifted: boolean) => {
     finishIntro();
-    if (again) router.back();
+    if (again) leave();
     else router.replace(lifted ? { pathname: '/login', params: { lifted: '1' } } : '/login');
   }, [again, finishIntro]);
-  const onLifted = useCallback(() => leave(true), [leave]);
+  const onLifted = useCallback(() => finish(true), [finish]);
   const { values, veil, lifted, aim, drop, goTo, hold, release, lockOut } = useLift({ reduceMotion, onScene: setScene, onLifted });
   const started = useSharedValue(0);
 
@@ -69,7 +70,7 @@ export default function Onboarding() {
   }, [drop, ready]);
 
   const gesture = useMemo(() => {
-    const swipe = Gesture.Pan().activeOffsetX([-12, 12]).failOffsetY([-60, 60])
+    const swipe = Gesture.Pan().withTestId('swipe').activeOffsetX([-12, 12]).failOffsetY([-60, 60])
       .onStart(() => {
         if (values.lift.get() < 0.2) release();
         started.set(values.p.get());
@@ -86,12 +87,13 @@ export default function Onboarding() {
         const far = Math.abs(translationX) > width * 0.33 || Math.abs(velocityX) > 450;
         goTo(far ? from - Math.sign(translationX) : from, !reduceMotion);
       });
-    const press = Gesture.LongPress().minDuration(110).maxDistance(60).shouldCancelWhenOutside(false)
+    const press = Gesture.LongPress().withTestId('hold').minDuration(110).maxDistance(60).shouldCancelWhenOutside(false)
       .onStart(() => {
         if (values.p.get() > lastScene - 0.02) hold();
       })
       .onFinalize(() => release());
-    const tap = Gesture.Tap().maxDuration(240).onEnd((_event, ok) => {
+    // Without a limit a quick swipe would count as a tap too, and move two scenes.
+    const tap = Gesture.Tap().withTestId('tap').maxDuration(240).maxDistance(10).onEnd((_event, ok) => {
       if (ok && aim.get() < lastScene) goTo(aim.get() + 1);
     });
     return Gesture.Simultaneous(swipe, press, tap);
@@ -136,12 +138,12 @@ export default function Onboarding() {
         </View>
       </GestureDetector>
       <Animated.View style={[styles.skip, { top: insets.top + 4 }, controls]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Skip the intro" hitSlop={8} onPress={() => leave(false)} style={styles.skipButton}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Skip the intro" hitSlop={8} onPress={() => finish(false)} style={styles.skipButton}>
           <Text look="label" maxFontSizeMultiplier={1.5}>{again ? 'Close' : 'Skip'}</Text>
         </Pressable>
       </Animated.View>
       <Animated.View style={[styles.start, { paddingBottom: Math.max(insets.bottom, 16) }, controls]}>
-        <Button size="big" onPress={() => leave(false)}>{again ? 'Back to settings' : 'Get started'}</Button>
+        <Button size="big" onPress={() => finish(false)}>{again ? 'Back to settings' : 'Get started'}</Button>
       </Animated.View>
     </View>
   );
