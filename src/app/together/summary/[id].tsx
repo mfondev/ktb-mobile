@@ -65,13 +65,13 @@ function Summary({ view, unsent, me }: { view: SessionView; unsent: number; me: 
 
       <View style={styles.block}>
         <SplitBar height={76} locked left={{ colour: mine.colour, fill: share(view, me) }} right={other ? { colour: other.colour, fill: share(view, other.member.id) } : null} label={`You did ${my.filter((result) => result.status !== 'skipped').length} sets.${other ? ` ${name} did ${their.filter((result) => result.status !== 'skipped').length}.` : ''}`} />
-        {total > 0 ? <View><Text look="giant">{formatNumber(fromKg(total, unit), 0)} {unit}</Text><Text shade="soft">{other ? 'moved between you' : 'moved in total'}</Text></View> : null}
+        {total > 0 ? <View><Text look="giant">{formatNumber(fromKg(total, unit), 1)} {unit}</Text><Text shade="soft">{other ? 'moved between you' : 'moved in total'}</Text></View> : null}
         <View style={styles.columns}>
           {([[mine, my, myVolume, 'You'], ...(other ? [[other, their, theirVolume, name] as const] : [])] as const).map(([side, results, volume, title]) => (
             <View key={side.member.id} style={[styles.column, { borderTopColor: colours.plate[side.colour] }]}>
               <Text look="strong" numberOfLines={1}>{title}</Text>
               <Text shade="soft">{results.filter((result) => result.status !== 'skipped').length} sets</Text>
-              {volume > 0 ? <Text shade="soft">{formatWeight(volume, unit, 0)}</Text> : null}
+              {volume > 0 ? <Text shade="soft">{formatWeight(volume, unit, 1)}</Text> : null}
             </View>
           ))}
         </View>

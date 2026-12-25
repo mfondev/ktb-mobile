@@ -5,11 +5,13 @@ import Animated, { FadeOut, ReduceMotion, ZoomIn } from 'react-native-reanimated
 import { SplitBar } from '@/components/split-bar';
 import { Button, ButtonRow, IconButton } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chips';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { Photo } from '@/components/ui/photo';
 import { Text } from '@/components/ui/text';
 import { keys, useAct, useProfile } from '@/features/data';
 import { takePhoto } from '@/features/camera/take-photo';
 import { noteAsk } from '@/features/workouts/asks';
+import { useRest } from '@/features/workouts/rest';
 import { describeOneSet, resultOf } from '@/features/workouts/target';
 import type { Cheer } from '@/features/workouts/use-session';
 import { feel } from '@/lib/haptics';
@@ -20,7 +22,18 @@ import { noteExercise } from '@/services/sessions';
 import { useColours } from '@/theme';
 import type { PartnerState, Side } from './pair';
 
+/** What is going on around the workout, such as a lost connection. */
+export interface StageState {
+  icon: IconName;
+  text: string;
+}
+/** One quiet line. It takes the place of another line, so that the bar never moves. */
+export function StateLine({ icon, text }: StageState) {
+  return <View style={styles.state} accessibilityLiveRegion="polite"><Icon name={icon} size={20} /><Text look="label" style={styles.stateText}>{text}</Text></View>;
+}
+
 interface SetStageProps {
+  state: StageState | null;
   view: SessionView;
   mine: Side;
   theirs: Side | null;
@@ -54,10 +67,11 @@ function Count({ result, exercise, name, status, end }: { result: SetResult | un
 }
 
 /** The set that is on now: the exercise, the target, and the bar that both people fill. */
-export function SetStage({ view, mine, theirs, partner, exercise, set, waits, cheer, onCheer, lastTime, onSet }: SetStageProps) {
+export function SetStage({ state, view, mine, theirs, partner, exercise, set, waits, cheer, onCheer, lastTime, onSet }: SetStageProps) {
   const colours = useColours();
   const { weight_unit: unit, id: me } = useProfile();
   const [cheering, setCheering] = useState(false);
+  const resting = useRest(view.rest_ends_at) > 0;
   const refresh = [keys.session(view.id)];
   const saveNote = useAct((note: string) => noteExercise(exercise.id, note.trim() || null), { refresh });
   const savePhoto = useAct((photo: Parameters<typeof uploadPhoto>[0]) => uploadPhoto(photo, { purpose: 'exercise', session_exercise_id: exercise.id }), { refresh, done: 'Photo added' });
@@ -74,19 +88,19 @@ export function SetStage({ view, mine, theirs, partner, exercise, set, waits, ch
       <View style={styles.head}>
         <Text look="hero" numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.75}>{exercise.name}</Text>
         <Text look="heading">Set {set} of {exercise.target_sets}, {describeOneSet(exercise, unit)}</Text>
-        {last ? <Text shade="soft">Last time: {last.seconds ? formatDuration(last.seconds) : `${last.reps ?? 0} reps`}{last.weight_kg ? ` at ${formatLoad(last.weight_kg, unit)}` : ''}</Text> : null}
+        {state ? <StateLine {...state} /> : last ? <Text shade="soft">Last time: {last.seconds ? formatDuration(last.seconds) : `${last.reps ?? 0} reps`}{last.weight_kg ? ` at ${formatLoad(last.weight_kg, unit)}` : ''}</Text> : null}
       </View>
 
       <View style={styles.barBlock}>
         <View style={styles.counts}>
-          <Count result={my} exercise={exercise} name={theirs ? 'You' : 'This set'} status="Your turn" end="left" />
+          <Count result={my} exercise={exercise} name={theirs ? 'You' : 'This set'} status={resting ? 'Next' : 'Your turn'} end="left" />
           {theirs ? (
             <View style={styles.middle}>
               {my && their ? <Text look="strong" accessibilityLiveRegion="polite" style={styles.locked}>Locked in</Text>
                 : partner === 'here' && view.mode === 'live' && onCheer ? <><IconButton icon="heart" label={`Cheer ${name}`} size={48} fill={colours.sunken} colour={colours.ink} filled={cheering} onPress={() => setCheering((open) => !open)} /><Text look="small" shade="soft" maxFontSizeMultiplier={1.3} accessible={false}>Cheer</Text></> : null}
             </View>
           ) : null}
-          {theirs ? <Count result={their} exercise={exercise} name={name} status={doing[partner]} end="right" /> : null}
+          {theirs ? <Count result={their} exercise={exercise} name={name} status={resting && partner === 'here' && view.mode === 'live' ? 'Resting' : doing[partner]} end="right" /> : null}
         </View>
         <SplitBar height={76} left={{ colour: mine.colour, fill: setFill(my) }} right={theirs ? { colour: theirs.colour, fill: setFill(their) } : null} locked={Boolean(my && (!theirs || their))} label={label} />
         {cheer && theirs ? (
@@ -122,7 +136,7 @@ export function SetStage({ view, mine, theirs, partner, exercise, set, waits, ch
         </View>
       ) : null))}
       {exercise.note ? <View style={styles.note}><Text look="label">Plan</Text><Text>{exercise.note}</Text></View> : null}
-      <ButtonRow>
+      <ButtonRow even>
         <Button look="quiet" icon="sticky-note" busy={saveNote.isPending} onPress={() => noteAsk.ask({ title: `Note for ${exercise.name}`, about: theirs ? `${name} can read it.` : undefined, value: myNote?.note ?? '', max: 300 }, (note) => saveNote.mutate(note))}>{myNote?.note ? 'Change note' : 'Add note'}</Button>
         <Button look="quiet" icon="camera" busy={savePhoto.isPending} onPress={() => takePhoto('workout', (photo) => savePhoto.mutate(photo))}>Add photo</Button>
       </ButtonRow>
@@ -133,6 +147,8 @@ export function SetStage({ view, mine, theirs, partner, exercise, set, waits, ch
 const styles = StyleSheet.create({
   stage: { gap: 20 },
   head: { gap: 6 },
+  state: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24 },
+  stateText: { flexShrink: 1 },
   barBlock: { gap: 10 },
   counts: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   count: { flex: 1 },

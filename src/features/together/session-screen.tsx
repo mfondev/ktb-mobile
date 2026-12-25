@@ -2,13 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SplitBar } from '@/components/split-bar';
 import { Button, IconButton } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { Empty, Loaded, Skeleton } from '@/components/ui/state';
 import { Text } from '@/components/ui/text';
 import { useAct } from '@/features/data';
-import { nextSetOf, resultOf } from '@/features/workouts/target';
+import { activeExercises, nextSetOf, resultOf } from '@/features/workouts/target';
 import { showSet, useShownSet, type SetPlace } from '@/features/workouts/shown-set';
 import { useLive, useSession, useSessionActions } from '@/features/workouts/use-session';
 import { feel } from '@/lib/haptics';
@@ -16,9 +17,9 @@ import type { SessionView } from '@/services/schemas';
 import { answerInvite, getLastTime } from '@/services/sessions';
 import { Frame } from './frame';
 import { Lobby } from './lobby';
-import { partnerState, sidesOf } from './pair';
+import { partnerState, type Side, sidesOf } from './pair';
 import { SetDock } from './set-dock';
-import { SetStage } from './set-stage';
+import { SetStage, type StageState, StateLine } from './set-stage';
 
 /** One workout, alone or with a partner. */
 export function SessionScreen({ id }: { id: string }) {
@@ -42,6 +43,22 @@ function Invitation({ view }: { view: SessionView }) {
       <Button size="done" plate="red" busy={answer.isPending} onPress={() => answer.mutate(true)}>Join</Button>
       <Button look="quiet" onPress={() => answer.mutate(false, { onSuccess: () => router.replace('/today') })}>Not now</Button>
     </Frame>
+  );
+}
+
+/** After the last set. The bar now stands for the whole workout, and the partner's half still fills. */
+function AllDone({ view, mine, theirs, state }: { view: SessionView; mine: Side; theirs: Side | null; state: StageState | null }) {
+  const all = activeExercises(view).reduce((sum, exercise) => sum + exercise.target_sets, 0);
+  const active = new Set(activeExercises(view).map((exercise) => exercise.id));
+  const done = (side: Side) => view.results.filter((result) => result.user_id === side.member.id && active.has(result.session_exercise_id)).length;
+  const left = theirs ? Math.max(0, all - done(theirs)) : 0;
+  const name = theirs?.member.name ?? '';
+  return (
+    <View style={styles.done}>
+      <Text look="hero">Every set is done</Text>
+      {state ? <StateLine {...state} /> : <Text shade="soft">{left ? `${name} has ${left} ${left === 1 ? 'set' : 'sets'} to go. Finish now, or stay and cheer.` : 'Finish to see your results, or add another exercise.'}</Text>}
+      <SplitBar height={76} left={{ colour: mine.colour, fill: all ? Math.min(1, done(mine) / all) : 0 }} right={theirs ? { colour: theirs.colour, fill: all ? Math.min(1, done(theirs) / all) : 0 } : null} locked={left === 0} label={left ? `You are done. ${name} has ${left} to go.` : 'Everybody is done.'} />
+    </View>
   );
 }
 
@@ -91,12 +108,12 @@ function Workout({ view, unsent, refused, me }: { view: SessionView; unsent: num
   if (view.status === 'waiting') return <Lobby view={view} mine={mine} theirs={theirs} partner={partner} online={live.online} />;
 
   const name = theirs?.member.name ?? '';
-  const state = !live.online || unsent > 0
-    ? <Notice tone="offline" quiet>{live.online ? 'Sending your sets…' : `Saved on this phone. ${unsent ? `${unsent} ${unsent === 1 ? 'set goes' : 'sets go'} out when you are back online.` : 'You can carry on without a connection.'}`}</Notice>
-    : partner === 'away' && view.mode === 'live' ? <Notice tone="offline" quiet>{`${name} lost the connection. Carry on, their sets appear when they are back.`}</Notice>
-    : partner === 'left' ? <Notice quiet>{`${name} left. You can finish on your own.`}</Notice>
-    : partner === 'finished' ? <Notice quiet>{`${name} has finished. Take your time.`}</Notice>
-    : partner === 'invited' ? <Notice quiet>{`${name} has not joined yet. They can still come in.`}</Notice> : null;
+  const state: StageState | null = !live.online || unsent > 0
+    ? { icon: 'cloud-off', text: live.online ? 'Sending your sets…' : `Saved on this phone${unsent ? `, ${unsent} to send` : ''}` }
+    : partner === 'away' && view.mode === 'live' ? { icon: 'wifi-off', text: `${name} lost the connection. Carry on.` }
+    : partner === 'left' ? { icon: 'log-out', text: `${name} left. Finish on your own.` }
+    : partner === 'finished' ? { icon: 'check', text: `${name} has finished. Take your time.` }
+    : partner === 'invited' ? { icon: 'clock', text: `${name} has not joined yet` } : null;
   const header = (
     <>
       <Text look="label" numberOfLines={1} style={styles.name} maxFontSizeMultiplier={1.4}>{view.name}</Text>
@@ -113,12 +130,11 @@ function Workout({ view, unsent, refused, me }: { view: SessionView; unsent: num
           onNext={() => { showSet(id, null); setSettling(null); }}
         />
       }>
-      {state}
       {refused > 0 ? <Notice tone="error">{`${refused} ${refused === 1 ? 'set was' : 'sets were'} not accepted, because the workout had changed. Check your numbers.`}</Notice> : null}
       {exercise && place
-        ? <SetStage view={view} mine={mine} theirs={theirs} partner={partner} exercise={exercise} set={place.set} waits={waits} cheer={live.cheer} onCheer={live.online ? live.sendCheer : undefined} lastTime={lastTime.data ?? []} onSet={(set) => showSet(id, { exercise: exercise.id, set })} />
-        : <Empty art={theirs ? 'together' : 'bar'} title="Every set is done">{partner === 'here' && theirs && nextSetOf(view, theirs.member.id) ? `${name} is still going. You can finish now and watch their sets come in.` : 'Finish to see your results, or add another exercise.'}</Empty>}
+        ? <SetStage state={state} view={view} mine={mine} theirs={theirs} partner={partner} exercise={exercise} set={place.set} waits={waits} cheer={live.cheer} onCheer={live.online ? live.sendCheer : undefined} lastTime={lastTime.data ?? []} onSet={(set) => showSet(id, { exercise: exercise.id, set })} />
+        : <AllDone view={view} mine={mine} theirs={partner === 'left' ? null : theirs} state={state} />}
     </Frame>
   );
 }
-const styles = StyleSheet.create({ name: { flex: 1, textAlign: 'center' } });
+const styles = StyleSheet.create({ name: { flex: 1, textAlign: 'center' }, done: { gap: 16, paddingTop: 8 } });

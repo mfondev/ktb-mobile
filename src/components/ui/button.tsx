@@ -56,8 +56,8 @@ export function IconButton({ icon, label, colour, fill, size = target.normal, ic
   );
 }
 
-export function ButtonRow({ children }: { children: ReactNode }) {
-  return <View style={styles.row}>{children}</View>;
+export function ButtonRow({ children, even = false }: { children: ReactNode; even?: boolean }) {
+  return <View style={[styles.row, even && styles.even]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -70,4 +70,5 @@ const styles = StyleSheet.create({
   off: { opacity: 0.45 },
   round: { alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  even: { justifyContent: 'space-evenly' },
 });

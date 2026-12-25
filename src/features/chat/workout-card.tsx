@@ -14,11 +14,13 @@ const sumOf = (exercises: CardExercise[]): number => {
   return fills.length ? fills.reduce((sum, fill) => sum + fill, 0) / fills.length : 0;
 };
 /** The best set of an exercise in words, such as "3 sets, 10 at 60 kg". */
-function short(exercise: CardExercise | undefined, unit: 'kg' | 'lb'): string {
+function short(exercise: CardExercise | undefined, unit: 'kg' | 'lb', narrow: boolean): string {
   const done = exercise?.results.filter((result) => result.status !== 'skipped') ?? [];
   if (!done.length) return 'Not done';
   const best = [...done].sort((a, b) => (b.actual_weight_kg ?? 0) - (a.actual_weight_kg ?? 0) || (b.completed_reps ?? 0) - (a.completed_reps ?? 0))[0];
-  return `${done.length} ${done.length === 1 ? 'set' : 'sets'}${best ? `, ${describeSet(best)}${best.actual_weight_kg ? ` at ${formatLoad(best.actual_weight_kg, unit)}` : ''}` : ''}`;
+  const top = best ? `${describeSet(best)}${best.actual_weight_kg ? ` at ${formatLoad(best.actual_weight_kg, unit)}` : ''}` : '';
+  // Two results side by side only have room for the best set.
+  return narrow ? top : `${done.length} ${done.length === 1 ? 'set' : 'sets'}, ${top}`;
 }
 
 /** A finished workout in a chat. "I did it too" opens the same one, and then the card shows both. */
@@ -42,8 +44,8 @@ export function WorkoutCard({ message, me, other }: { message: ChatMessage; me: 
         <View key={`${exercise.name}-${index}`} style={styles.exercise}>
           <Text look="label">{exercise.name}</Text>
           <View style={styles.names}>
-            <Text look="small" shade="soft" style={styles.half}>{short(exercise, unit)}</Text>
-            {both ? <Text look="small" shade="soft" style={[styles.half, styles.end]}>{short(reply.exercises.find((item) => item.name === exercise.name), unit)}</Text> : null}
+            <Text look="small" shade="soft" style={styles.half}>{short(exercise, unit, both)}</Text>
+            {both ? <Text look="small" shade="soft" style={[styles.half, styles.end]}>{short(reply.exercises.find((item) => item.name === exercise.name), unit, true)}</Text> : null}
           </View>
         </View>
       ))}

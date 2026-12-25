@@ -32,7 +32,7 @@ export default function DialSheet() {
       {less && reason === 'pain' ? <Notice>If it hurts, it is fine to stop this exercise.</Notice> : null}
       <Button size="big" plate={colour} onPress={() => answer({ done, reason: less ? reason : null, note, stop: false })}>{less ? `Save ${shown} of ${goal}` : done > target ? `Save ${shown}, ${time ? formatDuration(done - target) : done - target} more` : `Save ${shown}`}</Button>
       {less && reason === 'pain' ? <Button look="secondary" onPress={() => answer({ done, reason, note, stop: true })}>Stop this exercise</Button> : (
-        <ButtonRow><Button look="quiet" onPress={() => answer('skip')}>Skip this set</Button><Button look="quiet" onPress={() => router.back()}>Cancel</Button></ButtonRow>
+        <ButtonRow even><Button look="quiet" onPress={() => answer('skip')}>Skip this set</Button><Button look="quiet" onPress={() => router.back()}>Cancel</Button></ButtonRow>
       )}
     </SheetBody>
   );

@@ -48,12 +48,12 @@ export function SplitBar({ left, right, height = 14, locked: done, label }: Spli
   const locked = done ?? full;
   const wasLocked = useRef(locked);
   const scale = useSharedValue(1);
-  const seam = useSharedValue(full ? 0 : 1);
+  const seam = useSharedValue(locked ? 0 : 1);
   useEffect(() => {
-    seam.set(reduceMotion ? (full ? 0 : 1) : withTiming(full ? 0 : 1, { duration: 180 }));
+    seam.set(reduceMotion ? (locked ? 0 : 1) : withTiming(locked ? 0 : 1, { duration: 180 }));
     if (locked && !wasLocked.current && !reduceMotion) scale.set(withSequence(withTiming(0.955, { duration: 110 }), withSpring(1, { damping: 9, stiffness: 260 })));
     wasLocked.current = locked;
-  }, [full, locked, reduceMotion, scale, seam]);
+  }, [locked, reduceMotion, scale, seam]);
   const whole = useAnimatedStyle(() => ({ transform: [{ scaleX: scale.get() }, { scaleY: 2 - scale.get() }] }));
   const seamStyle = useAnimatedStyle(() => ({ opacity: seam.get() }));
 
