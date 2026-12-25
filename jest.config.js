@@ -3,6 +3,8 @@ const preset = require('jest-expo/jest-preset');
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
+  // Reanimated's own way to run its real animations outside a phone.
+  resolver: 'react-native-reanimated/jest/resolver',
   // With an empty cache, the first screen test in a file compiles the whole app.
   testTimeout: 30_000,
   globalSetup: '<rootDir>/tests/setup/global-setup.js',

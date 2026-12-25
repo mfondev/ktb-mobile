@@ -1,0 +1,47 @@
+import { people, sampleChat } from '@/mock/seed';
+import { state } from '@/mock/state';
+
+const finished = () => state().sessions.find((session) => session.status === 'finished')?.id ?? '';
+const waiting = () => state().sessions.find((session) => session.status === 'waiting')?.id ?? '';
+/** Every screen that a link can open, with words that only it shows. */
+export const screens: [string, string | (() => string), RegExp][] = [
+  ['Today', '/today', /For you/],
+  ['Train', '/train', /Saved workouts/],
+  ['Food', '/food', /Breakfast/],
+  ['Chat list', '/chat', /Thursday works/],
+  ['Progress', '/progress', /Body photos/],
+  ['Partners', '/partners', /Wants to train with you/],
+  ['Library', '/library', /Arnold press/],
+  ['Exercise', () => `/exercise/${state().templates[0]?.template_exercises[0]?.exercise_id ?? ''}`, /Your progress/],
+  ['History', '/history', /Push day/],
+  ['Bests', '/bests', /last done/],
+  ['Weight', '/progress/weight', /Entries/],
+  ['Photos', '/progress/photos', /Compare two dates/],
+  ['Compare', '/progress/compare', /Left/],
+  ['Measurements', '/progress/measurements', /Entries/],
+  ['New workout', '/workout/new?mode=solo', /Use a saved workout/],
+  ['Train together', '/workout/new?mode=live', /You both lift at the same time/],
+  ['Lobby or workout', () => `/together/${waiting()}`, /wants to lift with you/],
+  ['Summary', () => `/together/summary/${finished()}`, /Done, together/],
+  ['Chat', `/chat/${sampleChat}`, /Same time on Thursday/],
+  ['Add a meal', '/meal/add', /What did you eat/],
+  ['Meal', () => `/meal/${state().meals[0]?.id ?? ''}`, /Foods/],
+  ['Invite', '/invite', /Train with me/],
+  ['Partner invite', () => `/invite/partner/${state().invites[people.zainab] ?? ''}`, /Train with Zainab/],
+  ['Dead partner invite', '/invite/partner/none', /does not work any more/],
+  ['Dead workout invite', '/invite/workout/none', /This workout is closed/],
+  ['Health', '/health', /Your phone already counts/],
+  ['Settings', '/settings', /Kilograms/],
+  ['Profile', '/settings/profile', /Your plate/],
+  ['Blocked', '/settings/blocked', /You have blocked nobody/],
+  ['Delete', '/settings/delete', /This cannot be undone/],
+  ['Weight sheet', '/sheet/weight', /Photograph the scale/],
+  ['Measurements sheet', '/sheet/measurements', /Fill in what you measured/],
+  ['New exercise', '/sheet/new-exercise', /exercise/i],
+  ['Report', `/sheet/report?user=${people.tobi}&name=Tobi`, /What is wrong|Rude or threatening/],
+  ['Send workout', () => `/sheet/send-workout?id=${finished()}`, /Send to/],
+  ['Developer menu', '/dev', /Sample partner/],
+  ['Privacy', '/privacy', /What is yours stays yours/],
+  ['Terms', '/terms', /The short rules/],
+  ['Unknown address', '/nothing-here', /./],
+];
