@@ -13,7 +13,7 @@ const save = (name, width, height, body) => sharp(Buffer.from(`<svg xmlns="http:
 
 const iron = '#121214';
 const cream = '#F7F5F0';
-const [red, blue, yellow, green] = ['#D92D20', '#1D4ED8', '#F5B700', '#15803D'];
+const [red, yellow, green] = ['#D92D20', '#F5B700', '#15803D'];
 const letters = 'M0 0H20V38L41 0H64L40 42L66 100H43L26 62L20 72V100H0Z M74 0H136V20H115V100H95V20H74Z M148 0H184C201 0 211 10 211 26C211 37 206 45 198 48C209 51 215 60 215 72C215 90 204 100 186 100H148ZM168 18V40H181C187 40 191 36 191 29C191 22 187 18 181 18ZM168 57V82H183C190 82 194 77 194 69.500C194 61.500 190 57 183 57Z';
 const mark = (x, y, width, fill) => `<path transform="translate(${x} ${y}) scale(${width / 215})" fill="${fill}" fill-rule="evenodd" d="${letters}"/>`;
 
