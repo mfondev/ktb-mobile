@@ -21,16 +21,26 @@ export function useLift({ reduceMotion, onScene, onLifted }: { reduceMotion: boo
   const lift = useSharedValue(0);
   const spin = useSharedValue(0);
   const flood = useSharedValue(0);
+  const chalk = useSharedValue(0);
   /** Fades the drawing, for people who asked for less movement. */
   const veil = useSharedValue(1);
   const lifted = useSharedValue(false);
-  const values = useMemo<SceneValues>(() => ({ p, grow, above, swing, lift, spin, flood }), [above, flood, grow, lift, p, spin, swing]);
+  /** The scene that the bar is on its way to. Quick taps count from here, so none of them is lost. */
+  const aim = useSharedValue(0);
+  const values = useMemo<SceneValues>(() => ({ p, grow, above, swing, lift, spin, flood, chalk }), [above, chalk, flood, grow, lift, p, spin, swing]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const knock = useCallback((size: number) => {
     'worklet';
     if (!reduceMotion) swing.set(withSequence(withTiming(size, { duration: 55 }), withSpring(0, settle)));
   }, [reduceMotion, swing]);
+
+  /** Metal meets metal: a knock and a puff of chalk. */
+  const land = useCallback((size: number) => {
+    'worklet';
+    knock(size);
+    if (!reduceMotion) chalk.set(withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: 620, easing: Easing.out(Easing.quad) })));
+  }, [chalk, knock, reduceMotion]);
 
   const landed = useCallback(() => feel.heavy(), []);
   const drop = useCallback(() => {
@@ -41,7 +51,7 @@ export function useLift({ reduceMotion, onScene, onLifted }: { reduceMotion: boo
       // Falling speeds up. The two short hops after it are the metal settling.
       withTiming(0, { duration: 300, easing: Easing.in(Easing.quad) }, (done) => {
         if (!done) return;
-        knock(30);
+        land(30);
         scheduleOnRN(landed);
       }),
       withTiming(0.016, { duration: 85, easing: Easing.out(Easing.quad) }),
@@ -49,14 +59,14 @@ export function useLift({ reduceMotion, onScene, onLifted }: { reduceMotion: boo
       withTiming(0.004, { duration: 50 }),
       withTiming(0, { duration: 50 }),
     )));
-  }, [above, grow, knock, landed, reduceMotion]);
+  }, [above, grow, land, landed, reduceMotion]);
 
   // A plate that reaches its place knocks the bar, whichever way the finger is going.
   useAnimatedReaction(() => p.get(), (now, before) => {
     if (before === null || now === before) return;
     for (const at of [locksAt.red, locksAt.blue, locksAt.yellow]) {
       if (before < at && now >= at) {
-        knock(13);
+        land(13);
         scheduleOnRN(feel.lock);
       } else if (before >= at && now < at) {
         knock(-5);
@@ -72,6 +82,7 @@ export function useLift({ reduceMotion, onScene, onLifted }: { reduceMotion: boo
   const goTo = useCallback((scene: number, quick = false) => {
     'worklet';
     const target = Math.min(lastScene, Math.max(0, scene));
+    aim.set(target);
     if (reduceMotion) {
       veil.set(withSequence(withTiming(0, { duration: 130 }), withTiming(1, { duration: 200 })));
       p.set(withDelay(130, withTiming(target, { duration: 0 })));
@@ -79,7 +90,7 @@ export function useLift({ reduceMotion, onScene, onLifted }: { reduceMotion: boo
     }
     const far = Math.abs(target - p.get());
     p.set(withTiming(target, { duration: quick ? 650 + far * 650 : 700 + far * 900, easing: quick ? Easing.out(Easing.cubic) : Easing.inOut(Easing.cubic) }));
-  }, [p, reduceMotion, veil]);
+  }, [aim, p, reduceMotion, veil]);
 
   const finish = useCallback(() => {
     feel.done();
@@ -116,10 +127,10 @@ export function useLift({ reduceMotion, onScene, onLifted }: { reduceMotion: boo
     // Let go early and it comes down gently. There is no failing here.
     lift.set(withTiming(0, { duration: 260 + 420 * height, easing: Easing.in(Easing.quad) }, (done) => {
       if (!done) return;
-      knock(6 + 14 * height);
+      land(6 + 14 * height);
       scheduleOnRN(feel.medium);
     }));
-  }, [knock, lift, lifted]);
+  }, [land, lift, lifted]);
 
   useEffect(() => {
     const waiting = timers.current;
@@ -133,5 +144,5 @@ export function useLift({ reduceMotion, onScene, onLifted }: { reduceMotion: boo
       Object.values(values).forEach(cancelAnimation);
     };
   }, [release, values]);
-  return { values, veil, lifted, drop, goTo, hold, release, lockOut };
+  return { values, veil, lifted, aim, drop, goTo, hold, release, lockOut };
 }

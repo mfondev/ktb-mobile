@@ -16,7 +16,7 @@ export function useSceneKit(): SceneKit | null {
   const unit = unitOf(width, height);
   const large = useFont(fontFiles[fonts.figure], 66 * unit);
   const figure = useFont(fontFiles[fonts.figure], 40 * unit);
-  const small = useFont(fontFiles[fonts.semibold], 16 * unit);
+  const small = useFont(fontFiles[fonts.semibold], 18 * unit);
   return useMemo(() => {
     const letters = Skia.Path.MakeFromSVGString(markPath);
     if (!large || !figure || !small || !letters) return null;
@@ -37,7 +37,7 @@ export function Stage({ kit, values }: { kit: SceneKit; values: SceneValues }) {
     const recorder = Skia.PictureRecorder();
     const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, kit.width, kit.height));
     drawScene(Skia, canvas, kit, {
-      p: values.p.get(), grow: values.grow.get(), above: values.above.get(), swing: values.swing.get(), lift: values.lift.get(), spin: values.spin.get(), flood: values.flood.get(),
+      p: values.p.get(), grow: values.grow.get(), above: values.above.get(), swing: values.swing.get(), lift: values.lift.get(), spin: values.spin.get(), flood: values.flood.get(), chalk: values.chalk.get(),
     });
     return recorder.finishRecordingAsPicture();
   });

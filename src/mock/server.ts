@@ -10,7 +10,7 @@ import type { Chat, ChatMessage, Exercise, ExerciseDraft, Meal, Measurement, Par
 import { tell } from './bus';
 import { sampleEstimate } from './estimate';
 import { dropFile, keepFile } from './files';
-import { invited, resumePartners, wroteTo } from './partner';
+import { giveHands, invited, resumePartners, wroteTo } from './partner';
 import { libraryExercises } from './seed';
 import { arePartners, assertLead, assertOpen, bestsOf, changed, createSession, finishSession, groupBy, handOverLead, insertExercise, isBlocked, join, leaveSession, notify, now, partnershipOf, personOf, saveSet, type SentSet, sessionFor, sessionOfExercise, sessionsOf, setsOf, startMembers, takeBackNotices, viewSession, volumeOf } from './sessions';
 import { type State, type StoredChat, type StoredUser, saveState, state } from './state';
@@ -558,6 +558,8 @@ export function didItToo(messageId: string, me: string): string {
   }
   throw new AppError('not_found');
 }
+
+giveHands({ addMessage, connect, didItToo, readChat });
 
 on('GET', '/messages/chats', ({ me }) => chatsOf(me));
 on('GET', '/messages/chats/:id', ({ me, params, query }) => {

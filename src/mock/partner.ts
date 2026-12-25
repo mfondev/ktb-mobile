@@ -4,12 +4,21 @@
  */
 import { newId } from '@/lib/ids';
 import { useDev } from '@/stores/dev';
-import type { SessionExercise, SetResult } from '@/services/schemas';
+import type { SessionExercise } from '@/services/schemas';
 import { greet, hearPhone, tell } from './bus';
 import { people } from './seed';
 import { finishSession, join, leaveSession, notify, saveSet, startMembers } from './sessions';
-import { addMessage, connect, didItToo, readChat } from './server';
 import { type StoredSession, saveState, state } from './state';
+
+/** What a sample person can do on the sample server. The server hands these over, so that the two files do not import each other. */
+type Hands = {
+  addMessage: (chatId: string, message: { id: string; sender_id: string; kind: 'text'; body: string; attachment: null }) => void;
+  connect: (me: string, other: string) => string;
+  didItToo: (messageId: string, me: string) => string;
+  readChat: (chatId: string, me: string) => void;
+};
+let hands: Hands | null = null;
+export const giveHands = (given: Hands): void => void (hands = given);
 
 const second = 1000;
 /** How long each thing takes. */
@@ -43,9 +52,6 @@ function setConnected(session: StoredSession, value: boolean): void {
   const bot = botIn(session);
   tell(`session:${session.id}`, { event: 'here', here: value && bot ? [bot.user_id] : [] });
 }
-
-const resultOf = (session: StoredSession, user: string, exercise: SessionExercise, set: number): SetResult | undefined =>
-  session.results.find((result) => result.user_id === user && result.session_exercise_id === exercise.id && result.set_number === set);
 
 /** The next set of a person, in the order of the plan. */
 export function nextSet(session: Pick<StoredSession, 'exercises' | 'results'>, user: string): { exercise: SessionExercise; set: number } | null {
@@ -151,7 +157,7 @@ export const invited = {
   joined: (id: string) => later(id, pace.answer, () => train(id)),
   toPartner: (bot: string, me: string) => {
     if (bot !== people.tobi && bot !== people.zainab) return notify(bot, me, 'partner_request');
-    later(`request:${bot}`, pace.join, () => connect(bot, me));
+    later(`request:${bot}`, pace.join, () => void hands?.connect(bot, me));
   },
 };
 
@@ -162,18 +168,18 @@ export function wroteTo(chatId: string, me: string, message: { id: string; kind:
   const bot = state().chats.find((chat) => chat.id === chatId)?.members.find((member) => member.user_id !== me)?.user_id;
   if (bot !== people.tobi && bot !== people.zainab) return;
   later(`chat:${chatId}`, pace.answer, () => {
-    readChat(chatId, bot);
+    hands?.readChat(chatId, bot);
     tell(`conversation:${chatId}`, { event: 'typing', from: bot });
     later(`chat:${chatId}`, pace.type, () => {
       const count = state().chats.find((chat) => chat.id === chatId)?.messages.length ?? 0;
       const text = message.kind === 'workout' ? 'Doing this one now.' : (answers[count % answers.length] ?? 'Nice.');
-      addMessage(chatId, { id: newId(), sender_id: bot, kind: 'text', body: text, attachment: null });
+      hands?.addMessage(chatId, { id: newId(), sender_id: bot, kind: 'text', body: text, attachment: null });
       if (message.kind === 'workout') later(`reply:${message.id}`, pace.set, () => answerCard(message.id, bot));
     });
   });
 }
 function answerCard(messageId: string, bot: string): void {
-  const session = sessionById(didItToo(messageId, bot));
+  const session = sessionById(hands?.didItToo(messageId, bot) ?? '');
   if (!session) return;
   for (let next = nextSet(session, bot); next; next = nextSet(session, bot)) doSet(session, bot, next.exercise, next.set);
   finishSession(session.id, bot);

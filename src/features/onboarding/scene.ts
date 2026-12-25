@@ -35,6 +35,8 @@ export interface SceneState {
   lift: number;
   spin: number;
   flood: number;
+  /** The life of a puff of chalk after a landing, from 0 to 1. Nothing is drawn at 0 and 1. */
+  chalk: number;
 }
 
 const barAt = [0.42, 0.44, 0.5, 0.53, 0.655];
@@ -147,6 +149,9 @@ export function drawScene(skia: typeof Skia, canvas: SkCanvas, kit: SceneKit, st
   // The red plates stop further out, which leaves room for the split bar. The blue ones then push them in.
   const redPlace = mix(Math.min(152 * unit, middle - 34 * unit), plates.red[0] * unit, smooth(part(p, 1.2, locksAt.blue)));
   const red = roll('red', 0.08, locksAt.red, redPlace);
+  // The edge of each red plate looks around the corner of the first scene, as an invitation to swipe.
+  const waiting = half + 34 * unit + part(state.above, 0, 0.02) * 60 * unit + (1 - part(state.grow, 0.9, 1)) * 60 * unit;
+  red.x = mix(waiting, redPlace, out(red.t));
   const blue = roll('blue', 1.05, locksAt.blue, plates.blue[0] * unit);
   const yellow = roll('yellow', 3.2, locksAt.yellow, plates.yellow[0] * unit);
 
@@ -175,9 +180,9 @@ export function drawScene(skia: typeof Skia, canvas: SkCanvas, kit: SceneKit, st
     path.moveTo(middle - reach, barY + drop - lift).quadTo(middle, barY - drop - lift, middle + reach, barY + drop - lift);
     canvas.drawPath(path.detach(), stroke(colour, wide));
   };
-  steel(11 * unit, colours.steelDark, 0);
-  steel(9 * unit, colours.steel, 0.6 * unit);
-  steel(2.4 * unit, colours.steelLight, 2.4 * unit);
+  steel(13 * unit, colours.steelDark, 0);
+  steel(10.6 * unit, colours.steel, 0.6 * unit);
+  steel(2.8 * unit, colours.steelLight, 2.8 * unit);
 
   /** The thicker end of the bar in front of a plate's face, from `x` outwards. */
   const sleeve = (side: number, x: number) => {
@@ -187,11 +192,11 @@ export function drawScene(skia: typeof Skia, canvas: SkCanvas, kit: SceneKit, st
     path.moveTo(middle + side * x, heightAt(x)).quadTo(middle + side * (x + (end - x) / 2), heightAt(x + (end - x) / 2) - bend * ((end - x) / (2 * half)) ** 2 * 0.5, middle + side * end, heightAt(end));
     const shape = path.detach();
     line.setStrokeCap(0);
-    canvas.drawPath(shape, stroke(colours.steelDark, 16 * unit));
-    canvas.drawPath(shape, stroke(colours.steel, 13.5 * unit));
+    canvas.drawPath(shape, stroke(colours.steelDark, 20 * unit));
+    canvas.drawPath(shape, stroke(colours.steel, 17 * unit));
     canvas.save();
-    canvas.translate(0, -3.6 * unit);
-    canvas.drawPath(shape, stroke(colours.steelLight, 2.6 * unit));
+    canvas.translate(0, -4.6 * unit);
+    canvas.drawPath(shape, stroke(colours.steelLight, 3 * unit));
     canvas.restore();
     line.setStrokeCap(1);
   };
@@ -202,7 +207,7 @@ export function drawScene(skia: typeof Skia, canvas: SkCanvas, kit: SceneKit, st
     sleeve(side, x);
     canvas.save();
     canvas.rotate(slopeAt(x) * side, middle + side * x, heightAt(x));
-    canvas.drawRRect(skia.RRectXY(box(middle + side * x - 4.5 * unit, heightAt(x) - 13 * unit, 9 * unit, 26 * unit), 3, 3), fill(colours.steelDark));
+    canvas.drawRRect(skia.RRectXY(box(middle + side * x - 5 * unit, heightAt(x) - 17 * unit, 10 * unit, 34 * unit), 3, 3), fill(colours.steelDark));
     canvas.restore();
   }
 
@@ -248,10 +253,28 @@ export function drawScene(skia: typeof Skia, canvas: SkCanvas, kit: SceneKit, st
       sleeve(side, (front - middle) * side);
     }
   };
-  // A sliver of each red plate waits at the edge of the first scene, as an invitation to swipe.
-  pair('red', { t: Math.max(red.t, 0.0001) * part(state.grow, 0.9, 1), x: red.t > 0 ? red.x : half + radius * 1.1 }, colours.red, colours.redDark);
+  pair('red', { t: Math.max(red.t, 0.0001), x: red.x }, colours.red, colours.redDark);
   pair('blue', blue, colours.blue, colours.blueDark);
   pair('yellow', yellow, colours.yellow, colours.yellowDark);
+
+  // Lifters chalk their hands, and a bar that lands shakes it off.
+  if (state.chalk > 0 && state.chalk < 1) {
+    const age = state.chalk;
+    const from = p < 0.3 ? 104 * unit : (p < 1 ? redPlace : p < 3 ? plates.blue[0] * unit : plates.yellow[0] * unit);
+    const at = p < 0.3 ? rest + 6 * unit : floorY;
+    for (const side of [-1, 1]) {
+      for (let grain = 0; grain < 16; grain += 1) {
+        // A fixed spread that looks loose: each grain has its own direction, speed and size.
+        const angle = -Math.PI * (0.06 + 0.88 * ((grain * 0.618) % 1));
+        const speed = (34 + ((grain * 37) % 58)) * unit;
+        const far = out(age) * speed;
+        const x = middle + side * from + Math.cos(angle) * far * 1.25;
+        const y = at + Math.sin(angle) * far * 0.8 + age * age * 26 * unit;
+        const size = (1.6 + ((grain * 13) % 5) * 0.8) * unit * (1 + age * 0.9);
+        oval(x, y, size, size, fill(colours.soft, 0.5 * (1 - age) ** 1.4));
+      }
+    }
+  }
 
   // Scene 2: the bar between the plates opens into KTB's split bar.
   const open = out(part(p, 0.56, 0.74)) * (1 - smooth(part(p, 1.02, 1.28)));
@@ -345,8 +368,8 @@ export function drawScene(skia: typeof Skia, canvas: SkCanvas, kit: SceneKit, st
     const seen = part(p, 2.74, 2.84) * (1 - part(p, 3.01, 3.1));
     const beside = home + 122 * unit + 14 * unit;
     write(String(Math.round(count * 65) * 10), beside, y + 4 * unit, kit.figure, colours.ink, seen, 0);
-    write('kcal', beside + 1, y + 25 * unit, kit.small, colours.soft, seen, 0);
-    write(`${Math.round(count * 52) * 10} to ${Math.round(count * 80) * 10}`, beside + 1, y + 46 * unit, kit.small, colours.soft, seen, 0);
+    write('kcal', beside + 1, y + 27 * unit, kit.small, colours.soft, seen, 0);
+    write(`${Math.round(count * 52) * 10} to ${Math.round(count * 80) * 10}`, beside + 1, y + 51 * unit, kit.small, colours.soft, seen, 0);
   }
 
   // Scene 1: the KTB mark is the middle of the bar. The first swipe presses it into the steel.

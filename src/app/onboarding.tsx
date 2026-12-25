@@ -58,7 +58,7 @@ export default function Onboarding() {
     else router.replace(lifted ? { pathname: '/login', params: { lifted: '1' } } : '/login');
   }, [again, finishIntro]);
   const onLifted = useCallback(() => leave(true), [leave]);
-  const { values, veil, lifted, drop, goTo, hold, release, lockOut } = useLift({ reduceMotion, onScene: setScene, onLifted });
+  const { values, veil, lifted, aim, drop, goTo, hold, release, lockOut } = useLift({ reduceMotion, onScene: setScene, onLifted });
   const started = useSharedValue(0);
 
   const ready = kit !== null;
@@ -92,13 +92,13 @@ export default function Onboarding() {
       })
       .onFinalize(() => release());
     const tap = Gesture.Tap().maxDuration(240).onEnd((_event, ok) => {
-      if (ok && values.p.get() < lastScene - 0.5) goTo(Math.round(values.p.get()) + 1);
+      if (ok && aim.get() < lastScene) goTo(aim.get() + 1);
     });
     return Gesture.Simultaneous(swipe, press, tap);
-  }, [goTo, hold, lifted, reduceMotion, release, started, values, width]);
+  }, [aim, goTo, hold, lifted, reduceMotion, release, started, values, width]);
 
   const move = (by: 1 | -1) => {
-    const next = Math.min(lastScene, Math.max(0, scene + by));
+    const next = Math.min(lastScene, Math.max(0, aim.get() + by));
     goTo(next);
     const { title, line } = scenes[next] ?? scenes[0];
     AccessibilityInfo.announceForAccessibility(`${title} ${line}`);

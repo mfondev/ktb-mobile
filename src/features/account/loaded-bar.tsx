@@ -6,7 +6,7 @@ import { barPlace, type SceneState } from '@/features/onboarding/scene';
 import { StillScene, useSceneKit } from '@/features/onboarding/stage';
 import { useAccess, useIsDark } from '@/theme';
 
-const lifted: SceneState = { p: 4, grow: 1, above: 0, swing: 0, lift: 1, spin: 0, flood: 1 };
+const lifted: SceneState = { p: 4, grow: 1, above: 0, swing: 0, lift: 1, spin: 0, flood: 1, chalk: 0 };
 
 /** The top of the login screen: the bar that was just lifted, still in the air. After the intro it carries on from the last frame. */
 export function LiftedBar({ fromIntro, height }: { fromIntro: boolean; height: number }) {

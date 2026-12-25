@@ -11,7 +11,7 @@ const { JsiSkApi } = load('@shopify/react-native-skia/lib/commonjs/skia/web/JsiS
 const skia = JsiSkApi(CanvasKit);
 const [out = 'scene.png', mode = 'light', w = '393', h = '852'] = process.argv.slice(2);
 const [width, height] = [Number(w), Number(h)];
-const still = { p: 0, grow: 1, above: 0, swing: 0, lift: 0, spin: 0, flood: 0 };
+const still = { p: 0, grow: 1, above: 0, swing: 0, lift: 0, spin: 0, flood: 0, chalk: 0 };
 const frames = [
   { grow: 0, above: -0.08 }, { above: 0.22 }, { swing: 26 }, {}, { p: 0.25 }, { p: 0.45 }, { p: 0.7 }, { p: 1 },
   { p: 1.25 }, { p: 1.6 }, { p: 1.8 }, { p: 2 }, { p: 2.35 }, { p: 2.55 }, { p: 2.7 }, { p: 3 },
