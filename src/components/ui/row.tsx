@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 import { useColours } from '@/theme';
 import { Icon, type IconName } from './icon';
 import { Text } from './text';
@@ -17,18 +17,24 @@ interface RowProps {
   label?: string;
   hint?: string;
   last?: boolean;
+  /** The most lines that `about` may take, for text that people wrote themselves. */
+  aboutLines?: number;
 }
+/** From this text size on, `end` goes under the words: beside them it would squeeze them into a thin column. */
+const largeText = 1.5;
 /** A row of a list, with a thin line below it instead of a card around it. */
-export function Row({ title, about, start, icon, end, onPress, danger = false, label, hint, last = false }: RowProps) {
+export function Row({ title, about, start, icon, end, onPress, danger = false, label, hint, last = false, aboutLines }: RowProps) {
   const colours = useColours();
+  const endBelow = useWindowDimensions().fontScale >= largeText && Boolean(end);
   const content = (
     <>
       {start ?? (icon ? <Icon name={icon} colour={danger ? colours.danger : colours.ink} /> : null)}
       <View style={styles.words}>
         <Text look="strong" shade={danger ? 'danger' : 'ink'}>{title}</Text>
-        {about ? <Text look="small" shade="soft">{about}</Text> : null}
+        {about ? <Text look="small" shade="soft" numberOfLines={aboutLines}>{about}</Text> : null}
+        {endBelow ? <View style={styles.below}>{end}</View> : null}
       </View>
-      {end}
+      {endBelow ? null : end}
       {onPress && !end ? <Icon name="chevron-right" size={18} colour={colours.soft} /> : null}
     </>
   );
@@ -68,6 +74,7 @@ export function Section({ title, action, children, flush = false }: { title?: st
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 10 },
   words: { flex: 1, gap: 1 },
+  below: { alignItems: 'flex-start', marginTop: 6 },
   section: { gap: 12 },
   flush: { gap: 2 },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 8 },

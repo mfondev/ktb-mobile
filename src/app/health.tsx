@@ -14,13 +14,13 @@ import { formatNumber, formatWeight, timeAgo, type WeightUnit } from '@/lib/shar
 import type { HealthKind, HealthReading } from '@/services/health';
 import { useColours } from '@/theme';
 
-const about: Record<HealthKind, { title: string; why: string; icon: IconName; show: (value: number, unit: WeightUnit) => string }> = {
-  workouts: { title: 'Workouts', why: 'Counts runs and classes in your week', icon: 'dumbbell', show: (value) => `${value} today` },
+const about: Record<HealthKind, { title: string; why: string; icon: IconName; show: (value: number, unit: WeightUnit, week: number[]) => string }> = {
+  workouts: { title: 'Workouts', why: 'Counts runs and classes in your week', icon: 'dumbbell', show: (_value, _unit, week) => `${week.reduce((sum, day) => sum + day, 0)} in seven days` },
   steps: { title: 'Steps', why: 'Shows how active a rest day was', icon: 'footprints', show: (value) => formatNumber(value, 0) },
   active_calories: { title: 'Active calories', why: 'Sits next to what you ate', icon: 'flame', show: (value) => `${formatNumber(value, 0)} kcal` },
   exercise_minutes: { title: 'Exercise minutes', why: 'Adds to your weekly consistency', icon: 'timer', show: (value) => `${value} min` },
   weight: { title: 'Weight', why: 'Saves typing it twice', icon: 'scale', show: (value, unit) => formatWeight(value, unit) },
-  heart_rate: { title: 'Workout heart rate', why: 'Shows how hard a workout was', icon: 'heart-pulse', show: (value) => `${value} bpm` },
+  heart_rate: { title: 'Workout heart rate', why: 'Shows how hard a workout was', icon: 'heart-pulse', show: (value) => `${value} bpm last time` },
 };
 
 function Reading({ reading, last }: { reading: HealthReading; last: boolean }) {
@@ -30,7 +30,7 @@ function Reading({ reading, last }: { reading: HealthReading; last: boolean }) {
   const low = reading.kind === 'weight' ? Math.min(...reading.week) - 1 : 0;
   const most = Math.max(...reading.week, low + 1);
   return (
-    <Row title={title} about={show(reading.value, unit)} icon={icon} last={last} end={
+    <Row title={title} about={show(reading.value, unit, reading.week)} icon={icon} last={last} end={
       <View style={styles.bars} accessible={false} importantForAccessibility="no-hide-descendants">
         {reading.week.map((value, index) => <View key={index} style={[styles.bar, { height: 4 + ((value - low) / (most - low)) * 30, backgroundColor: value > low ? progress : sunken }]} />)}
       </View>

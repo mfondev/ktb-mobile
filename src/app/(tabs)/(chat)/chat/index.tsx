@@ -34,7 +34,7 @@ export default function Chats() {
         <Loaded query={query}>
           {(chats) => chats.length ? chats.map((chat, index) => (
             <Row
-              key={chat.id} title={chat.other?.name ?? 'Someone who left KTB'} about={lastWords(chat, me)} last={index === chats.length - 1}
+              key={chat.id} title={chat.other?.name ?? 'Someone who left KTB'} about={lastWords(chat, me)} aboutLines={2} last={index === chats.length - 1}
               label={`${chat.other?.name ?? 'Someone who left KTB'}. ${chat.unread ? `${chat.unread} unread. ` : ''}${lastWords(chat, me)}`}
               start={chat.other ? <Avatar name={chat.other.name} colour={chat.other.plate_colour} photo={chat.other.avatar_id} size={52} /> : undefined}
               end={<View style={styles.end}>{chat.last_message_at ? <Text look="small" shade="soft">{timeAgo(chat.last_message_at)}</Text> : null}{chat.unread ? <View style={[styles.badge, { backgroundColor: colours.action }]}><Text look="label" maxFontSizeMultiplier={1.2} style={{ color: colours.onAction }}>{chat.unread}</Text></View> : null}</View>}
