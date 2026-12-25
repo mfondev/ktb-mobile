@@ -82,6 +82,7 @@ function Screens() {
           <Stack.Screen name="sheet/weight" options={sheet} />
           <Stack.Screen name="sheet/measurements" options={tallSheet} />
           <Stack.Screen name="sheet/dial" options={sheet} />
+          <Stack.Screen name="sheet/plan" options={tallSheet} />
           <Stack.Screen name="sheet/rest" options={sheet} />
           <Stack.Screen name="sheet/note" options={sheet} />
           <Stack.Screen name="sheet/exercises" options={tallSheet} />
