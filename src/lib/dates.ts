@@ -12,3 +12,5 @@ export const showDateTime = (moment: string | number, timeZone: string) => forma
 export const showTime = (moment: string | number, timeZone: string) => format(moment, timeZone, { hour: "2-digit", minute: "2-digit" });
 /** A `YYYY-MM-DD` day, which has no time zone of its own. */
 export const showDay = (day: string) => format(`${day}T12:00:00Z`, "UTC", { weekday: "long", day: "numeric", month: "long" });
+/** A month as a heading, such as "December 2026". */
+export const monthOf = (moment: string | number, timeZone: string) => format(moment, timeZone, { month: "long", year: "numeric" });

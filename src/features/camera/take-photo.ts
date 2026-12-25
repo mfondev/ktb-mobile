@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import type { PhotoFile } from '@/services/client';
 import type { Pose } from '@/services/schemas';
 
-export type CameraUse = 'avatar' | 'meal' | 'scale' | 'body' | 'workout' | 'chat';
+export type CameraUse = 'avatar' | 'meal' | 'scale' | 'body' | 'workout' | 'chat' | 'code';
 let waiting: ((photo: PhotoFile) => void) | null = null;
 
 /** Opens KTB's camera, and gives the photo to whoever asked for it. */

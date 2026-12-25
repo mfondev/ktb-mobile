@@ -26,3 +26,6 @@ export function photoFile(id: string, width: number, height: number): PhotoFile 
   const file = state().photos[id]?.file ?? '';
   return { uri: file.startsWith('sample:') ? file : ((photoSource(id) as ImageSource | undefined)?.uri ?? ''), width, height };
 }
+
+/** What to show for a photo that is not saved yet. */
+export const previewOf = (photo: PhotoFile): ImageSource | number => (photo.uri.startsWith('sample:') ? (fileSource(photo.uri) as number | undefined) : undefined) ?? { uri: photo.uri };

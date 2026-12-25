@@ -48,3 +48,6 @@ export const fontFiles = {
   'Bricolage-Heading': require('@/assets/fonts/Bricolage-Heading.ttf'),
   'Bricolage-Figure': require('@/assets/fonts/Bricolage-Figure.ttf'),
 };
+
+/** Fixed colours for the camera, which is dark in both themes. */
+export const cameraColours = { white: '#FFFFFF', black: '#000000', shade: 'rgba(0,0,0,0.55)' } as const;
