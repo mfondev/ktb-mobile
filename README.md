@@ -34,8 +34,8 @@ Use `ada@example.com`, and the code `123456`. The code is also on the screen. An
 1. **Onboarding.** Swipe through the steps. On the last one, press and hold to lift the bar. Let go early once, and it comes down again.
 2. **Login.** Enter `ada@example.com`, then `123456`.
 3. **Today.** Press **Train with partner**, choose **Push day**, then **Create and invite**. Tobi joins after a few seconds. Press **Start**.
-4. **Live workout.** Press **Done** for a full set. For the next one press **Did less or more**, turn the plate to 7, and lock it in. Both of you see 7 of 10. Rest starts when both have finished.
-5. **Finish.** Go through the sets, and look at the summary. The workout is then in your history and in the chat with Tobi.
+4. **Live workout.** Press **Done** for a full set. For the next one press **Did less or more**, turn the plate to 7, and lock it in. Both of you see 7 of 10. Rest starts when both have finished. Once in each workout Tobi loses the connection for a few seconds, and comes back.
+5. **Finish.** Go through the sets, and look at the summary. **Send to chat** shares it with Tobi. The workout is also in your history.
 
 ## Main folders
 
