@@ -4,6 +4,7 @@ import { Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, useColours } from '@/theme';
+import { Text } from './text';
 
 interface ScreenProps {
   children: ReactNode;
@@ -41,6 +42,20 @@ export function Screen({ children, footer, onRefresh, refreshing = false, gap = 
 export function SheetBody({ children, gap = space.lg }: { children: ReactNode; gap?: number }) {
   const insets = useSafeAreaInsets();
   return <View style={[styles.sheet, { gap, paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? space.sm : space.lg) + space.md }]}>{children}</View>;
+}
+/** A tall sheet with a title, a list that scrolls, and an action that stays in reach. */
+export function SheetScroll({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const colours = useColours();
+  return (
+    <View style={[styles.fill, { backgroundColor: colours.surface }]}>
+      <KeyboardAwareScrollView bottomOffset={footer ? 110 : 24} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingTop: space.xxl, paddingBottom: space.xxl + (footer ? 0 : insets.bottom), gap: space.xl }}>
+        <Text look="title">{title}</Text>
+        {children}
+      </KeyboardAwareScrollView>
+      {footer ? <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}><View style={{ paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: Math.max(insets.bottom, space.lg), backgroundColor: colours.surface, gap: space.sm }}>{footer}</View></KeyboardStickyView> : null}
+    </View>
+  );
 }
 export { useHeaderHeight };
 

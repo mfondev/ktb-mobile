@@ -123,7 +123,7 @@ export function seed(now = Date.now()): Omit<State, 'version'> {
     ],
     weights: Array.from({ length: 31 }, (_, index) => {
       const measured_at = at(90 - index * 3, 7.5);
-      return { id: fixed('d', index + 1), user_id: ada, weight_kg: Number((68.4 - index * 0.02 + Math.sin(index) * 0.35).toFixed(1)), source: 'typed' as const, note: index === 30 ? 'Before breakfast' : null, measured_at, created_at: measured_at };
+      return { id: fixed('d', index + 1), user_id: ada, weight_kg: Number((68.4 - index * 0.02 + ([0.3, -0.1, 0.1, 0.4, -0.2, 0, -0.3, 0.2, -0.1, 0.1, -0.4][index % 11] ?? 0)).toFixed(1)), source: 'typed' as const, note: index === 30 ? 'Before breakfast' : null, measured_at, created_at: measured_at };
     }).reverse(),
     measurements: Array.from({ length: 5 }, (_, index) => {
       const measured_at = at(80 - index * 20, 8);

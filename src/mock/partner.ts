@@ -111,6 +111,10 @@ function train(id: string): void {
     }
     return;
   }
+  if (session.mode === 'live' && session.rest_ends_at && Date.parse(session.rest_ends_at) > Date.now()) {
+    waitForRest(id);
+    return;
+  }
   // Nobody trains far ahead of their partner.
   if (session.mode === 'live' && other && other.state === 'joined' && !other.finished_at && done(bot.user_id) > done(other.user_id)) {
     later(id, second, () => train(id));
@@ -127,6 +131,15 @@ function train(id: string): void {
     return;
   }
   later(id, pace.set, () => train(id));
+}
+
+/** Rests like the other person, also when they skip or add time, and then takes a moment to do the set. */
+function waitForRest(id: string): void {
+  later(id, second, () => {
+    const until = sessionById(id)?.rest_ends_at;
+    if (until && Date.parse(until) > Date.now()) waitForRest(id);
+    else later(id, pace.set, () => train(id));
+  });
 }
 
 function joinSoon(id: string, bot: string): void {
