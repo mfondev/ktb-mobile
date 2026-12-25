@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "KTB",
+    "slug": "ktb",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android"],
+    "icon": "./assets/images/icon.png",
+    "scheme": "ktb",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F7F5F0",
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#121214",
+        "foregroundImage": "./assets/images/android-foreground.png",
+        "monochromeImage": "./assets/images/android-monochrome.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F7F5F0",
+          "image": "./assets/images/splash.png",
+          "imageWidth": 172,
+          "dark": { "backgroundColor": "#121210", "image": "./assets/images/splash-dark.png" }
+        }
+      ],
+      ["expo-camera", { "cameraPermission": "KTB uses the camera when you photograph a scale, a meal, a workout or your own progress.", "recordAudioAndroid": false, "microphonePermission": false }],
+      ["expo-image-picker", { "photosPermission": "KTB opens the photos that you choose, such as a meal or a progress photo.", "microphonePermission": false }],
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-font",
+      "expo-image"
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
