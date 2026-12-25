@@ -63,9 +63,11 @@ export function Lobby({ view, mine, theirs, partner, online }: LobbyProps) {
         <View style={styles.people}>
           <View style={styles.person}><Avatar name={mine.member.name} colour={mine.colour} photo={mine.member.avatar_id} size={64} /><Text look="strong">You</Text></View>
           {theirs ? (
-            <Animated.View key={theirs.member.id + String(joined)} entering={FadeInUp.duration(260).reduceMotion(ReduceMotion.System)} style={[styles.person, !joined && styles.pending]}>
-              <Avatar name={name} colour={theirs.colour} photo={theirs.member.avatar_id} size={64} />
-              <Text look="strong">{name}</Text>
+            <Animated.View key={theirs.member.id + String(joined)} entering={FadeInUp.duration(260).reduceMotion(ReduceMotion.System)} style={styles.person}>
+              <View style={[styles.person, !joined && styles.pending]}>
+                <Avatar name={name} colour={theirs.colour} photo={theirs.member.avatar_id} size={64} />
+                <Text look="strong">{name}</Text>
+              </View>
             </Animated.View>
           ) : <View style={styles.person}><View style={[styles.empty, { borderColor: colours.edge }]} /><Text shade="soft">Partner</Text></View>}
         </View>
