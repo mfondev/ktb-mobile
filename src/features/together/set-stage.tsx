@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeOut, ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { SplitBar } from '@/components/split-bar';
 import { Button, ButtonRow, IconButton } from '@/components/ui/button';
@@ -50,9 +50,13 @@ interface SetStageProps {
 const cheers = ['Strong!', 'One more!', 'Nice form!', 'Breathe'];
 const doing: Record<PartnerState, string> = { none: '', invited: 'Not here yet', here: 'Lifting', away: 'Reconnecting', left: 'Left', finished: 'Finished' };
 
+/** Below this height the stage gets tighter, so that the bar still shows above the buttons. */
+const shortPhone = 700;
+
 /** One side's number, above its half of the bar. */
 function Count({ result, exercise, name, status, end }: { result: SetResult | undefined; exercise: SessionExercise; name: string; status: string; end: 'left' | 'right' }) {
   const { weight_unit: unit } = useProfile();
+  const short = useWindowDimensions().height < shortPhone;
   const target = exercise.target_reps ?? exercise.target_seconds;
   const time = exercise.kind === 'time';
   const done = result ? (time ? result.completed_seconds : result.completed_reps) : null;
@@ -60,7 +64,7 @@ function Count({ result, exercise, name, status, end }: { result: SetResult | un
   return (
     <View style={[styles.count, end === 'right' && styles.right]}>
       <Text look="label" numberOfLines={1} maxFontSizeMultiplier={1.4}>{name}</Text>
-      <Text look="giant" shade={done === null ? 'edge' : 'ink'}>{done === null ? '–' : time ? formatDuration(done) : done}</Text>
+      <Text look={short ? 'figure' : 'giant'} shade={done === null ? 'edge' : 'ink'}>{done === null ? '–' : time ? formatDuration(done) : done}</Text>
       <Text look="small" shade="soft" numberOfLines={1} maxFontSizeMultiplier={1.4}>{under}</Text>
     </View>
   );
@@ -70,6 +74,7 @@ function Count({ result, exercise, name, status, end }: { result: SetResult | un
 export function SetStage({ state, view, mine, theirs, partner, exercise, set, waits, cheer, onCheer, lastTime, onSet }: SetStageProps) {
   const colours = useColours();
   const { weight_unit: unit, id: me } = useProfile();
+  const short = useWindowDimensions().height < shortPhone;
   const [cheering, setCheering] = useState(false);
   const resting = useRest(view.rest_ends_at) > 0;
   const refresh = [keys.session(view.id)];
@@ -84,11 +89,11 @@ export function SetStage({ state, view, mine, theirs, partner, exercise, set, wa
   const myNote = notes.find((note) => note.user_id === me);
   const label = `Set ${set}. You: ${my ? describeSet(my) : 'not done yet'}.${theirs ? ` ${name}: ${their ? describeSet(their) : 'not done yet'}.` : ''}`;
   return (
-    <View style={styles.stage}>
+    <View style={[styles.stage, short && styles.tight]}>
       <View style={styles.head}>
         <Text look="hero" numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.75}>{exercise.name}</Text>
         <Text look="heading">Set {set} of {exercise.target_sets}, {describeOneSet(exercise, unit)}</Text>
-        {state ? <StateLine {...state} /> : last ? <Text shade="soft">Last time: {last.seconds ? formatDuration(last.seconds) : `${last.reps ?? 0} reps`}{last.weight_kg ? ` at ${formatLoad(last.weight_kg, unit)}` : ''}</Text> : null}
+        {state ? <StateLine {...state} /> : last && !short ? <Text shade="soft">Last time: {last.seconds ? formatDuration(last.seconds) : `${last.reps ?? 0} reps`}{last.weight_kg ? ` at ${formatLoad(last.weight_kg, unit)}` : ''}</Text> : null}
       </View>
 
       <View style={styles.barBlock}>
@@ -102,7 +107,7 @@ export function SetStage({ state, view, mine, theirs, partner, exercise, set, wa
           ) : null}
           {theirs ? <Count result={their} exercise={exercise} name={name} status={resting && partner === 'here' && view.mode === 'live' ? 'Resting' : doing[partner]} end="right" /> : null}
         </View>
-        <SplitBar height={76} left={{ colour: mine.colour, fill: setFill(my) }} right={theirs ? { colour: theirs.colour, fill: setFill(their) } : null} locked={Boolean(my && (!theirs || their))} label={label} />
+        <SplitBar height={short ? 56 : 76} left={{ colour: mine.colour, fill: setFill(my) }} right={theirs ? { colour: theirs.colour, fill: setFill(their) } : null} locked={Boolean(my && (!theirs || their))} label={label} />
         {cheer && theirs ? (
           <View pointerEvents="none" style={styles.cheerPlace}><Animated.View key={cheer.id} entering={ZoomIn.springify().damping(14).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(180)} style={[styles.cheer, { backgroundColor: colours.plate[theirs.colour], borderColor: colours.chalk }]} accessibilityLiveRegion="assertive">
             <Text look="heading" style={{ color: colours.onPlate[theirs.colour] }}>{cheer.text}</Text>
@@ -146,6 +151,7 @@ export function SetStage({ state, view, mine, theirs, partner, exercise, set, wa
 }
 const styles = StyleSheet.create({
   stage: { gap: 20 },
+  tight: { gap: 10 },
   head: { gap: 6 },
   state: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24 },
   stateText: { flexShrink: 1 },

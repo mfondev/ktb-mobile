@@ -25,7 +25,8 @@ export const scenes = [
 
 /** The words of one scene. They stand still while the scene is on, and fade while the bar is moving. */
 function Words({ index, p, lift, bottom }: { index: number; p: SharedValue<number>; lift: SharedValue<number>; bottom: number }) {
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  const { top } = useSafeAreaInsets();
   const scene = scenes[index] ?? scenes[0];
   const last = index === lastScene;
   const style = useAnimatedStyle(() => {
@@ -34,8 +35,8 @@ function Words({ index, p, lift, bottom }: { index: number; p: SharedValue<numbe
     return { opacity: seen, transform: [{ translateX: -away * 26 }] };
   });
   return (
-    <Animated.View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[styles.words, last ? { top: height * 0.16 } : { bottom, minHeight: height * 0.325 - bottom }, style]}>
-      <Text look="hero" maxFontSizeMultiplier={1.2} style={last && styles.centred}>{scene.title}</Text>
+    <Animated.View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[styles.words, last ? { top: Math.max(height * 0.16, top + 56) } : { bottom, minHeight: height * 0.325 - bottom }, style]}>
+      <Text look="hero" maxFontSizeMultiplier={1.2} style={[width < 350 && styles.narrow, last && styles.centred]}>{scene.title}</Text>
       <Text shade="soft" maxFontSizeMultiplier={1.4} style={[styles.line, last && styles.centred]}>{scene.line}</Text>
     </Animated.View>
   );
@@ -152,6 +153,8 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   words: { position: 'absolute', left: 24, right: 24, gap: 8 },
+  // Two lines on the narrowest phones as well, so that the words never reach the plates.
+  narrow: { fontSize: 31, lineHeight: 34 },
   line: { fontSize: 18, lineHeight: 25 },
   centred: { textAlign: 'center' },
   skip: { position: 'absolute', right: 12 },

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Line } from 'react-native-svg';
@@ -20,13 +20,18 @@ interface DialProps {
   shown: string;
   under: string;
 }
-const size = 236;
+const largest = 236;
+/** What the two buttons, the gaps and the sides of the sheet take. */
+const besides = 168;
+/** The hole in the middle, as a part of the whole plate. */
+const hub = 0.61;
 /** Twelve notches fit around a plate, like the hours of a clock. */
 const notch = (Math.PI * 2) / 12;
 
 /** A weight plate that turns. Each notch is one rep, with a small click, so it can be set without looking closely. */
 export function Dial({ value, onChange, colour, step, max, shown, under }: DialProps) {
   const colours = useColours();
+  const size = Math.min(largest, useWindowDimensions().width - besides);
   const reduceMotion = useAccess((state) => state.reduceMotion);
   const turned = useSharedValue((value / step) * notch);
   const angle = useSharedValue(0);
@@ -79,7 +84,7 @@ export function Dial({ value, onChange, colour, step, max, shown, under }: DialP
           accessibilityValue={{ text: shown }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={({ nativeEvent }) => set(Math.min(max, Math.max(0, value + (nativeEvent.actionName === 'increment' ? step : -step))))}
-          style={styles.dial}>
+          style={[styles.dial, { width: size, height: size }]}>
           <Animated.View style={[styles.plate, plate]}>
             <Svg width={size} height={size} viewBox="0 0 236 236">
               <Circle cx={118} cy={118} r={117} fill={colours.plate[colour]} />
@@ -91,7 +96,7 @@ export function Dial({ value, onChange, colour, step, max, shown, under }: DialP
               })}
             </Svg>
           </Animated.View>
-          <View style={[styles.hub, { backgroundColor: colours.surface }]}>
+          <View style={[styles.hub, { width: size * hub, height: size * hub, backgroundColor: colours.surface }]}>
             <Text look="giant" maxFontSizeMultiplier={1.1}>{shown}</Text>
             <Text look="label" shade="soft" maxFontSizeMultiplier={1.2}>{under}</Text>
           </View>
@@ -103,7 +108,7 @@ export function Dial({ value, onChange, colour, step, max, shown, under }: DialP
 }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  dial: { width: size, height: size, alignItems: 'center', justifyContent: 'center', flexShrink: 1 },
+  dial: { alignItems: 'center', justifyContent: 'center' },
   plate: { position: 'absolute' },
-  hub: { width: 144, height: 144, borderRadius: 72, alignItems: 'center', justifyContent: 'center' },
+  hub: { borderRadius: 100, alignItems: 'center', justifyContent: 'center' },
 });
