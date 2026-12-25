@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { ScreenStatusBar } from '@/components/ui/status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -115,7 +115,7 @@ export default function Onboarding() {
   const current = scenes[scene] ?? scenes[0];
   return (
     <View style={[styles.fill, { backgroundColor: colours.chalk }]}>
-      <StatusBar style={dark !== flooded ? 'light' : 'dark'} />
+      <ScreenStatusBar style={dark !== flooded ? 'light' : 'dark'} />
       <GestureDetector gesture={gesture}>
         <View
           testID="intro"

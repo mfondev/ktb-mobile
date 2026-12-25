@@ -124,7 +124,7 @@ export default function RootLayout() {
   if ((!fontsReady && !fontError) || !accessReady) return null;
   return (
     <GestureHandlerRootView style={[styles.fill, { backgroundColor: chalk }]}>
-      <KeyboardProvider>
+      <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
         <QueryClientProvider client={queryClient}>
           <Screens />
         </QueryClientProvider>

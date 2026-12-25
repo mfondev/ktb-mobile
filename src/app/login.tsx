@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { ScreenStatusBar } from '@/components/ui/status-bar';
 import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -50,7 +50,7 @@ export default function Login() {
   const enter = (order: number) => FadeInDown.delay((lifted ? 330 : 0) + order * 45).duration(260).reduceMotion(ReduceMotion.System);
   return (
     <View style={[styles.fill, { backgroundColor: colours.chalk }]} onLayout={hideSplash}>
-      <StatusBar style={dark ? 'dark' : 'light'} />
+      <ScreenStatusBar style={dark ? 'dark' : 'light'} />
       <KeyboardAwareScrollView bottomOffset={96} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} bounces={false}>
         <LiftedBar fromIntro={Boolean(lifted)} height={Math.round(Math.max(190, height * 0.33))} />
         <View style={styles.form}>

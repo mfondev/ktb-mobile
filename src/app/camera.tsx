@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { ScreenStatusBar } from '@/components/ui/status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -80,7 +80,7 @@ export default function CameraScreen() {
   if (!permission) return <View style={[styles.fill, styles.centre]}><ActivityIndicator color={cameraColours.white} /></View>;
   if (!permission.granted) return (
     <View style={[styles.fill, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 20) }]}>
-      <StatusBar style="light" />
+      <ScreenStatusBar style="light" />
       <View style={styles.top}>{close}</View>
       <View style={styles.ask}>
         <Text look="title" style={styles.white}>{reads ? 'Scan with the camera?' : 'Take it with the camera?'}</Text>
@@ -92,7 +92,7 @@ export default function CameraScreen() {
   );
   return (
     <View style={styles.fill}>
-      <StatusBar style="light" />
+      <ScreenStatusBar style="light" />
       <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={facing} enableTorch={torch} mirror={facing === 'front'} onCameraReady={() => setReady(true)} {...(reads ? { barcodeScannerSettings: { barcodeTypes: ['qr' as const] }, onBarcodeScanned: ({ data }: { data: string }) => scan(data) } : {})} />
       {use === 'body' && loggedIn ? <LastPose pose={pose} /> : null}
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
