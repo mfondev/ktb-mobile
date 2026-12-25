@@ -2,7 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, IconButton } from '@/components/ui/button';
@@ -44,7 +44,9 @@ function Conversation({ id, other, canSend, seenAt }: { id: string; other: Perso
   const me = useProfile();
   const colours = useColours();
   const insets = useSafeAreaInsets();
-  const header = useHeaderHeight();
+  // Only on iPhone does the list go on behind the header.
+  const headerHeight = useHeaderHeight();
+  const header = Platform.OS === 'ios' ? headerHeight : 0;
   const chat = useChat(id, me.id);
   const [text, setText] = useState('');
   const [photo, setPhoto] = useState<PhotoFile | null>(null);
@@ -114,7 +116,7 @@ function Conversation({ id, other, canSend, seenAt }: { id: string; other: Perso
     );
   };
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: colours.chalk }]}>
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={headerHeight - header} style={[styles.fill, { backgroundColor: colours.chalk }]}>
       <FlashList
         data={items}
         keyExtractor={(item) => item.key}
