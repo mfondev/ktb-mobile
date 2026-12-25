@@ -1,5 +1,5 @@
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,14 +10,19 @@ interface ScreenProps {
   children: ReactNode;
   /** Stays at the bottom, within reach of a thumb, and moves up with the keyboard. */
   footer?: ReactNode;
-  onRefresh?: () => void;
-  refreshing?: boolean;
+  /** Runs on a pull. The wheel turns only for a pull, never for a refresh that KTB does by itself. */
+  onRefresh?: () => Promise<unknown>;
   gap?: number;
 }
 /** A scrolling screen. The field in use is always kept above the keyboard. */
-export function Screen({ children, footer, onRefresh, refreshing = false, gap = space.xxl }: ScreenProps) {
+export function Screen({ children, footer, onRefresh, gap = space.xxl }: ScreenProps) {
   const colours = useColours();
   const insets = useSafeAreaInsets();
+  const [pulling, setPulling] = useState(false);
+  const pull = () => {
+    setPulling(true);
+    void onRefresh?.().finally(() => setPulling(false));
+  };
   // Above the tab bar the safe area ends exactly where the bar begins, so the button needs its own room.
   const overTabs = insets.bottom > 50;
   return (
@@ -27,7 +32,7 @@ export function Screen({ children, footer, onRefresh, refreshing = false, gap = 
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         bottomOffset={footer ? 110 : 24}
-        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colours.ink} /> : undefined}
+        refreshControl={onRefresh ? <RefreshControl refreshing={pulling} onRefresh={pull} tintColor={colours.ink} /> : undefined}
         contentContainerStyle={[styles.content, { gap, paddingBottom: (footer ? space.xl : insets.bottom + space.huge) }]}>
         {children}
       </KeyboardAwareScrollView>

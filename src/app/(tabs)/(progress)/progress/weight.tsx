@@ -19,7 +19,7 @@ export default function WeightScreen() {
   const [span, setSpan] = useState(90);
   const [now] = useState(() => Date.now());
   return (
-    <Screen onRefresh={() => void query.refetch()} refreshing={query.isRefetching} footer={<Button size="big" icon="plus" onPress={() => router.push('/sheet/weight')}>Add weight</Button>}>
+    <Screen onRefresh={() => query.refetch()} footer={<Button size="big" icon="plus" onPress={() => router.push('/sheet/weight')}>Add weight</Button>}>
       <Loaded query={query}>
         {(entries) => {
           if (!entries.length) return <Empty art="progress" title="Your line starts here">Type your weight, or photograph the scale and check the number.</Empty>;

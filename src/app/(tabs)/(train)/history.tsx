@@ -12,7 +12,7 @@ export default function History() {
   const query = useHistory();
   const { time_zone: zone } = useProfile();
   return (
-    <Screen onRefresh={() => void query.refetch()} refreshing={query.isRefetching}>
+    <Screen onRefresh={() => query.refetch()}>
       <Loaded query={query}>
         {(sessions) => {
           if (!sessions.length) return <Empty art="bar" title="No workouts yet" action={<Button onPress={() => router.push({ pathname: '/workout/new', params: { mode: 'solo' } })}>Start workout</Button>}>Each finished workout is kept here, with every set.</Empty>;

@@ -23,7 +23,7 @@ export default function Progress() {
   const measurements = useMeasurements();
   usePrivateScreen();
   return (
-    <Screen onRefresh={() => void Promise.all([weights.refetch(), photos.refetch(), measurements.refetch()])} refreshing={weights.isRefetching}>
+    <Screen onRefresh={() => Promise.all([weights.refetch(), photos.refetch(), measurements.refetch()])}>
       <Section title="Weight">
         {noWeight ? <Row title="Your weight is hidden" about="Change it in Settings" icon="eye-off" onPress={() => router.push('/settings')} last /> : (
           <Loaded query={weights}>

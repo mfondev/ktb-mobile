@@ -16,7 +16,7 @@ export default function Bests() {
   const query = useBests();
   const { weight_unit: unit, time_zone: zone } = useProfile();
   return (
-    <Screen onRefresh={() => void query.refetch()} refreshing={query.isRefetching}>
+    <Screen onRefresh={() => query.refetch()}>
       <Loaded query={query}>
         {(all) => all.length === 0 ? <Empty art="bar" title="No bests yet">Finish a workout, and your heaviest and longest sets are kept here.</Empty> : muscleGroups.map((group) => {
           const list = all.filter((item) => item.muscle_group === group);

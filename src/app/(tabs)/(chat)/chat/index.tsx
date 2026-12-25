@@ -29,7 +29,7 @@ export default function Chats() {
   return (
     <>
       <Stack.Screen options={{ headerRight: () => <IconButton icon="user-round-plus" label="Partners" onPress={() => router.push('/partners')} /> }} />
-      <Screen gap={12} onRefresh={() => void query.refetch()} refreshing={query.isRefetching}>
+      <Screen gap={12} onRefresh={() => query.refetch()}>
         <Row title="Partners" about={waiting ? `${waiting} ${waiting === 1 ? 'person wants' : 'people want'} to train with you` : 'Add someone, or change who you train with'} icon="users-round" onPress={() => router.push('/partners')} />
         <Loaded query={query}>
           {(chats) => chats.length ? chats.map((chat, index) => (

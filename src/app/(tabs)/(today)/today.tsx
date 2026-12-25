@@ -88,7 +88,7 @@ export default function Today() {
       <Stack.Screen options={{ headerRight: () => (
         <Pressable accessibilityRole="button" accessibilityLabel="Settings and profile" hitSlop={8} onPress={() => router.push('/settings')} style={styles.me}><Avatar name={me.name} colour={me.plate_colour} photo={me.avatar_id} size={34} /></Pressable>
       ) }} />
-      <Screen onRefresh={() => void query.refetch()} refreshing={query.isRefetching}>
+      <Screen onRefresh={() => query.refetch()}>
         <Loaded query={query} skeleton={<Skeleton block={300} rows={3} />}>
           {(data) => {
             const together = data.finished.filter((session) => session.partner).slice(0, 3);

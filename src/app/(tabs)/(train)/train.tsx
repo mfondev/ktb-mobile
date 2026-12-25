@@ -13,7 +13,7 @@ export default function Train() {
   const history = useHistory();
   const start = (mode: 'solo' | 'live', from?: string) => router.push({ pathname: '/workout/new', params: from ? { mode, from } : { mode } });
   return (
-    <Screen onRefresh={() => void Promise.all([workouts.refetch(), history.refetch()])} refreshing={workouts.isRefetching}>
+    <Screen onRefresh={() => Promise.all([workouts.refetch(), history.refetch()])}>
       <Section flush>
         <Button size="big" icon="dumbbell" onPress={() => start('solo')}>Start workout</Button>
         <View style={{ height: 10 }} />

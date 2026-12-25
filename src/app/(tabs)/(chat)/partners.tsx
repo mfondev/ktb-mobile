@@ -45,7 +45,7 @@ export default function Partners() {
     </View>
   );
   return (
-    <Screen onRefresh={() => void query.refetch()} refreshing={query.isRefetching}>
+    <Screen onRefresh={() => query.refetch()}>
       <Section title="Add a partner">
         <Field label="Username" value={username} onChangeText={(text) => { setUsername(text); setError(undefined); }} error={error} autoCapitalize="none" autoCorrect={false} returnKeyType="send" onSubmitEditing={submit} />
         <Button busy={ask.isPending} onPress={submit}>Send request</Button>

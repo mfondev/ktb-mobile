@@ -21,19 +21,21 @@ export function showToast(text: string, tone: Tone = 'good'): void {
   AccessibilityInfo.announceForAccessibility(text);
 }
 
+export const hideToast = (): void => useToasts.setState({ toast: null });
+
 export function ToastHost() {
   const toast = useToasts((state) => state.toast);
   const colours = useColours();
   const insets = useSafeAreaInsets();
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => useToasts.setState({ toast: null }), toast.tone === 'error' ? 5000 : 2800);
+    const timer = setTimeout(hideToast, toast.tone === 'error' ? 5000 : 2800);
     return () => clearTimeout(timer);
   }, [toast]);
   if (!toast) return null;
   return (
     <Animated.View key={toast.id} entering={FadeInUp.duration(220).reduceMotion(ReduceMotion.System)} exiting={FadeOutUp.duration(160).reduceMotion(ReduceMotion.System)} pointerEvents="box-none" style={[styles.place, { top: insets.top + 6 }]}>
-      <Pressable accessibilityRole="alert" onPress={() => useToasts.setState({ toast: null })} style={[styles.toast, { backgroundColor: colours.ink }]}>
+      <Pressable accessibilityRole="alert" onPress={hideToast} style={[styles.toast, { backgroundColor: colours.ink }]}>
         <Icon name={toast.tone === 'error' ? 'circle-alert' : 'check'} colour={colours.chalk} size={20} weight={2.75} />
         <Text look="label" shade="chalk" style={styles.words}>{toast.text}</Text>
       </Pressable>

@@ -24,7 +24,7 @@ function Week({ today, day, meals, onDay }: { today: string; day: string; meals:
   return (
     <View style={styles.week}>
       {days.map(({ date, kcal }) => (
-        <Pressable key={date} style={styles.day} accessibilityRole="button" accessibilityLabel={`${showDay(date)}, ${formatNumber(kcal, 0)} kilocalories`} onPress={() => onDay(date)}>
+        <Pressable key={date} style={styles.day} accessibilityRole="button" accessibilityLabel={`${showDay(date)}, ${formatNumber(kcal, 0)} kilocalories`} accessibilityState={{ selected: date === day }} onPress={() => onDay(date)}>
           <Text look="small" shade="soft" maxFontSizeMultiplier={1.1} style={styles.tiny}>{kcal ? formatNumber(kcal, 0) : ''}</Text>
           <View style={[styles.column, { height: 4 + (kcal / most) * 92, backgroundColor: date === day ? colours.food : colours.edge, opacity: kcal ? 1 : 0.4 }]} />
           <Text look="label" shade={date === day ? 'ink' : 'soft'} maxFontSizeMultiplier={1.2}>{showDay(date).slice(0, 2)}</Text>
@@ -45,7 +45,7 @@ export default function Food() {
   const name = day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : showDay(day);
   const add = (slot?: string) => router.push({ pathname: '/meal/add', params: { ...(slot ? { slot } : {}), ...(day === today ? {} : { day }) } });
   return (
-    <Screen onRefresh={() => void Promise.all([meals.refetch(), week.refetch()])} refreshing={meals.isRefetching}>
+    <Screen onRefresh={() => Promise.all([meals.refetch(), week.refetch()])}>
       <View style={styles.dayRow}>
         <IconButton icon="chevron-left" label="The day before" onPress={() => setPicked(addDays(day, -1))} />
         <Text look="heading" style={styles.dayName} accessibilityLiveRegion="polite">{name}</Text>

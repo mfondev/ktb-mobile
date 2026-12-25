@@ -18,7 +18,7 @@ export default function MeasurementsScreen() {
   const { length_unit: unit, time_zone: zone } = useProfile();
   const [part, setPart] = useState<Part>('waist_cm');
   return (
-    <Screen onRefresh={() => void query.refetch()} refreshing={query.isRefetching} footer={<Button size="big" icon="plus" onPress={() => router.push('/sheet/measurements')}>Add measurements</Button>}>
+    <Screen onRefresh={() => query.refetch()} footer={<Button size="big" icon="plus" onPress={() => router.push('/sheet/measurements')}>Add measurements</Button>}>
       <Loaded query={query}>
         {(all) => {
           if (!all.length) return <Empty art="progress" title="Nothing measured yet">Pick one or two parts. You do not have to measure them all.</Empty>;
