@@ -2,13 +2,14 @@ import { FlashList } from '@shopify/flash-list';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, IconButton } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { Avatar, Photo } from '@/components/ui/photo';
-import { useHeaderHeight } from '@/components/ui/screen';
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { useHeaderRoom } from '@/components/ui/screen';
 import { Empty, Loaded, Skeleton } from '@/components/ui/state';
 import { Text } from '@/components/ui/text';
 import { takePhoto } from '@/features/camera/take-photo';
@@ -44,9 +45,8 @@ function Conversation({ id, other, canSend, seenAt }: { id: string; other: Perso
   const me = useProfile();
   const colours = useColours();
   const insets = useSafeAreaInsets();
-  // Only on iPhone does the list go on behind the header.
   const headerHeight = useHeaderHeight();
-  const header = Platform.OS === 'ios' ? headerHeight : 0;
+  const header = useHeaderRoom();
   const chat = useChat(id, me.id);
   const [text, setText] = useState('');
   const [photo, setPhoto] = useState<PhotoFile | null>(null);

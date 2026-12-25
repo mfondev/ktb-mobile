@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { router, Stack, ThemeProvider, useCanGoBack } from 'expo-router';
+import { router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -50,8 +50,8 @@ function Screens() {
   const hasProfile = useLogin((state) => state.hasProfile);
   const introSeen = usePreferences((state) => state.introSeen);
   // Where someone belongs when a screen is not, or is no longer, for them. A login that runs out leads here too.
-  const home = loggedIn ? (hasProfile ? '(tabs)' : 'welcome') : introSeen ? 'login' : 'onboarding';
-  const canGoBack = useCanGoBack();
+  // The tabs load each other as soon as they open, so they are only opened from a screen that is already there.
+  const home = loggedIn ? (hasProfile ? 'index' : 'welcome') : introSeen ? 'login' : 'onboarding';
   const options = useStackOptions();
   const sheet = useSheetOptions();
   const tallSheet = useSheetOptions([1]);
@@ -61,7 +61,7 @@ function Screens() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="auto" />
-      <Stack screenOptions={canGoBack ? options : { ...options, headerLeft: HomeButton }}>
+      <Stack screenOptions={({ navigation, route }) => (navigation.getState().routes[0]?.key === route.key ? { ...options, headerLeft: HomeButton } : options)}>
         <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
         <Stack.Protected guard={!loggedIn} redirectTo={home}>

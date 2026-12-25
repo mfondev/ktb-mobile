@@ -44,7 +44,7 @@ export default function Verify() {
   };
   const wrong = check.error && !locked ? explain(check.error) : undefined;
   return (
-    <Screen gap={26}>
+    <Screen gap={26} ownRoom>
       <View style={styles.words}>
         <Text look="hero">Enter your code</Text>
         <Text shade="soft">We sent it to {email || 'your email'}. It works for 10 minutes.</Text>

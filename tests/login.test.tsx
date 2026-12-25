@@ -103,3 +103,28 @@ it('opens an invite after login, when the link came first', async () => {
   await pass(2500);
   expect(screen.getByText('Train with Zainab?')).toBeTruthy();
 });
+it('takes a new person through the questions, and back when a username is taken', async () => {
+  const next = async (words: string) => { await press(words); await pass(700); };
+  await askForCode('kemi@example.com');
+  await type('6-digit code', '123456');
+  await pass(1200);
+  await type('Name', 'Kemi');
+  await next('Continue');
+  await type('Username', 'tobi');
+  await next('Continue');
+  await next('Pounds (lb)');
+  await next('Continue');
+  await next('Skip for now');
+  await next('Skip for now');
+  await next('Start using KTB');
+  expect(screen.getByText('KTB is for people aged 18 or older.')).toBeTruthy();
+  await act(async () => fireEvent.press(screen.getByRole('switch')));
+  await next('Start using KTB');
+  expect(screen.getByText('Pick a username')).toBeTruthy();
+  expect(screen.getByText(/taken/)).toBeTruthy();
+  await type('Username', 'kemi_lifts');
+  for (const words of ['Continue', 'Continue', 'Skip for now', 'Skip for now', 'Start using KTB']) await next(words);
+  await pass(800);
+  expect(screen).toHavePathname('/today');
+  expect(state().users.find((user) => user.username === 'kemi_lifts')).toMatchObject({ name: 'Kemi', weight_unit: 'lb' });
+});

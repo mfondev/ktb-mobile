@@ -13,9 +13,15 @@ interface ScreenProps {
   /** Runs on a pull. The wheel turns only for a pull, never for a refresh that KTB does by itself. */
   onRefresh?: () => Promise<unknown>;
   gap?: number;
+  /**
+   * Leaves room for the header by itself. For a screen that takes the keyboard at once: iOS then sometimes
+   * forgets its own room, and the top of the page ends up behind the header.
+   */
+  ownRoom?: boolean;
 }
 /** A scrolling screen. The field in use is always kept above the keyboard. */
-export function Screen({ children, footer, onRefresh, gap = space.xxl }: ScreenProps) {
+export function Screen({ children, footer, onRefresh, gap = space.xxl, ownRoom = false }: ScreenProps) {
+  const room = useHeaderRoom();
   const colours = useColours();
   const insets = useSafeAreaInsets();
   const [pulling, setPulling] = useState(false);
@@ -28,12 +34,12 @@ export function Screen({ children, footer, onRefresh, gap = space.xxl }: ScreenP
   return (
     <View style={[styles.fill, { backgroundColor: colours.chalk }]}>
       <KeyboardAwareScrollView
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior={ownRoom ? 'never' : 'automatic'}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         bottomOffset={footer ? 110 : 24}
         refreshControl={onRefresh ? <RefreshControl refreshing={pulling} onRefresh={pull} tintColor={colours.ink} /> : undefined}
-        contentContainerStyle={[styles.content, { gap, paddingBottom: (footer ? space.xl : insets.bottom + space.huge) }]}>
+        contentContainerStyle={[styles.content, ownRoom ? { paddingTop: room + space.md } : null, { gap, paddingBottom: (footer ? space.xl : insets.bottom + space.huge) }]}>
         {children}
       </KeyboardAwareScrollView>
       {footer ? (
@@ -64,7 +70,11 @@ export function SheetScroll({ title, children, footer }: { title: string; childr
     </View>
   );
 }
-export { useHeaderHeight };
+/** The room to leave for the header. Only on iPhone does a screen go on behind it. */
+export function useHeaderRoom(): number {
+  const height = useHeaderHeight();
+  return Platform.OS === 'ios' ? height : 0;
+}
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
