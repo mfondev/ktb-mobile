@@ -1,4 +1,4 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/button';
@@ -6,6 +6,7 @@ import { Field } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
 import { SheetScroll } from '@/components/ui/screen';
 import { foodAsk } from '@/features/food/asks';
+import { leave } from '@/lib/leave';
 import { formatNumber, kcalFromNutrients, type MealItem, mealItemSchema, nutrientsMatch, withKcal } from '@/lib/shared';
 
 const blank: MealItem = { name: '', portion: '', kcal: 0, kcal_low: 0, kcal_high: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
@@ -28,7 +29,7 @@ export default function FoodSheet() {
   const summed = Math.round(kcalFromNutrients(grams));
   const typed = numberOf(kcal);
   const answer = (given: MealItem | 'remove') => {
-    router.back();
+    leave();
     asked.answer(given);
   };
   const save = () => {

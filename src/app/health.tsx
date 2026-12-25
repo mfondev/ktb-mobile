@@ -1,4 +1,4 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 import { Button, ButtonRow } from '@/components/ui/button';
 import type { IconName } from '@/components/ui/icon';
@@ -9,6 +9,7 @@ import { Empty, Loaded, Skeleton } from '@/components/ui/state';
 import { Text } from '@/components/ui/text';
 import { useProfile } from '@/features/data';
 import { healthKinds, healthSource, useHealth } from '@/features/health/use-health';
+import { leave } from '@/lib/leave';
 import { formatNumber, formatWeight, timeAgo, type WeightUnit } from '@/lib/shared';
 import type { HealthKind, HealthReading } from '@/services/health';
 import { useColours } from '@/theme';
@@ -50,7 +51,7 @@ export default function Health() {
   return (
     <Screen>
       <Loaded query={available} skeleton={<Skeleton block={120} />}>
-        {(works) => !works ? <Empty art="progress" title="Not available on this phone" action={<Button onPress={() => router.back()}>Go back</Button>}>Apple Health is not on this device. Everything else in KTB works without it.</Empty> : !choice.connected ? (
+        {(works) => !works ? <Empty art="progress" title="Not available on this phone" action={<Button onPress={leave}>Go back</Button>}>Apple Health is not on this device. Everything else in KTB works without it.</Empty> : !choice.connected ? (
           <>
             <View style={styles.words}>
               <SampleTag>{healthSource.label}</SampleTag>

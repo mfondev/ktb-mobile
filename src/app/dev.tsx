@@ -33,10 +33,12 @@ export default function DeveloperMenu() {
       <Section title="Sample partner"><Choices label="Sample partner" value={dev.partner} onChange={(partner) => dev.set({ partner })} options={[{ value: 'normal', label: 'Normal' }, { value: 'away', label: 'Disconnected' }, { value: 'leaves', label: 'Leaves' }]} /></Section>
       <Section title="Apple Health"><Choices label="Apple Health" value={health} onChange={(answer) => { setHealthAnswer(answer); setHealth(answer); void client.resetQueries({ queryKey: ['health'] }); }} options={[{ value: 'normal', label: 'Normal' }, { value: 'none', label: 'No data' }, { value: 'unavailable', label: 'Not available' }]} /></Section>
       <Section title="Login">
-        <Row title="Let the login expire" about="The next request sends you back to the login screen" icon="lock" onPress={() => { dev.set({ loginExpired: true }); void client.invalidateQueries(); router.navigate('/today'); }} last />
+        <Row title="Let the login expire" about="The next request sends you back to the login screen" icon="lock" onPress={() => { router.dismissTo('/today'); dev.set({ loginExpired: true }); void client.invalidateQueries(); }} last />
       </Section>
       <Section title="Sample data">
         <Button look="danger" icon="rotate-ccw" onPress={() => Alert.alert('Reset all sample data?', 'Everything that you added is gone, and you are logged out.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Reset', style: 'destructive', onPress: () => {
+          // This menu is open to people who are logged out as well, so it would stay on top of the login screen.
+          router.dismissTo('/today');
           resetSamples();
           useHealthChoice.setState(useHealthChoice.getInitialState());
           useLogin.getState().logOut();

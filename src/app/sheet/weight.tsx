@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import { keys, useAct, useProfile, useWeights } from '@/features/data';
 import { takePhoto } from '@/features/camera/take-photo';
 import { explain } from '@/lib/errors';
+import { leave } from '@/lib/leave';
 import { fromKg, toKg } from '@/lib/shared';
 import type { PhotoFile } from '@/services/client';
 import { addWeight, changeWeight, removeWeight, scanScale } from '@/services/progress';
@@ -43,8 +44,8 @@ function WeightForm({ entry, startKg }: { entry?: WeightEntry; startKg: number }
     const weight_kg = entry && value === first ? entry.weight_kg : toKg(value, unit);
     const body = { weight_kg, note: note.trim() || null };
     return entry ? changeWeight(entry.id, { ...body, measured_at: entry.measured_at }) : addWeight({ ...body, source: photo ? 'scale_photo' : 'typed', measured_at: new Date().toISOString() });
-  }, { refresh, done: 'Weight saved', onDone: () => router.back() });
-  const remove = useAct(() => removeWeight(entry?.id ?? ''), { refresh, done: 'Entry deleted', onDone: () => router.back() });
+  }, { refresh, done: 'Weight saved', onDone: leave });
+  const remove = useAct(() => removeWeight(entry?.id ?? ''), { refresh, done: 'Entry deleted', onDone: leave });
   const unread = scan.data && scan.data.reading.value === null;
   return (
     <SheetBody>

@@ -1,11 +1,11 @@
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/ui/button';
+import { leave } from '@/lib/leave';
 import { useColours } from '@/theme';
 
-const CloseButton = () => <IconButton icon="chevron-down" label="Close. The workout stays open." onPress={() => (router.canGoBack() ? router.back() : router.replace('/today'))} />;
+const CloseButton = () => <IconButton icon="chevron-down" label="Close. The workout stays open." onPress={leave} />;
 
 /** The screen around a workout. The footer stays under the thumb while everything else scrolls. */
 export function Frame({ children, header, footer }: { children: ReactNode; header?: ReactNode; footer?: ReactNode }) {

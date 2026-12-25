@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/text';
 import { exercisesAsk } from '@/features/workouts/asks';
 import { ExerciseList } from '@/features/workouts/exercise-list';
 import { feel } from '@/lib/haptics';
+import { leave } from '@/lib/leave';
 import { useColours } from '@/theme';
 
 /** Picks exercises for a workout. It stays open, so that several can be added in one go. */
@@ -21,7 +22,7 @@ export default function ExercisesSheet() {
     <View style={[styles.fill, { backgroundColor: colours.surface }]}>
       <View style={styles.title}><Text look="title">Add exercises</Text></View>
       <ExerciseList chosen={chosen} onPress={(exercise) => { feel.tick(); asked.answer(exercise); setChosen((list) => [...list, exercise.id]); }} below={<Button look="secondary" icon="plus" onPress={() => router.push('/sheet/new-exercise')}>Add your own exercise</Button>} bottom={24} />
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), borderTopColor: colours.line }]}><Button size="big" onPress={() => router.back()}>{added > 0 ? `Done, ${added} added` : 'Close'}</Button></View>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), borderTopColor: colours.line }]}><Button size="big" onPress={leave}>{added > 0 ? `Done, ${added} added` : 'Close'}</Button></View>
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { keys, useAct, useBodyPhotos, useChats, useProfile } from '@/features/da
 import { usePrivateScreen } from '@/features/progress/private';
 import { showDate } from '@/lib/dates';
 import { newId } from '@/lib/ids';
+import { leave } from '@/lib/leave';
 import { photoFile, uploadPhoto } from '@/services/photos';
 import type { Chat } from '@/services/schemas';
 
@@ -25,7 +26,7 @@ export default function SharePhotoSheet() {
   const photo = photos.data?.find((item) => item.id === id);
   const send = useAct(async (chat: string) => {
     if (photo) await uploadPhoto(photoFile(photo.photo_id, photo.width, photo.height), { purpose: 'chat', conversation_id: chat, message_id: newId(), text: '' });
-  }, { refresh: [keys.chats, ['messages']], done: 'Photo sent', onDone: () => router.back() });
+  }, { refresh: [keys.chats, ['messages']], done: 'Photo sent', onDone: leave });
   if (photos.data && !photo) return <Redirect href="/progress/photos" />;
   if (!photo) return null;
   const name = chosen?.other?.name;
@@ -47,7 +48,7 @@ export default function SharePhotoSheet() {
           return open.length ? open.map((chat, index) => <Row key={chat.id} title={chat.other?.name ?? ''} about="You confirm on the next step" start={chat.other ? <Avatar name={chat.other.name} colour={chat.other.plate_colour} photo={chat.other.avatar_id} size={44} /> : undefined} onPress={() => setChosen(chat)} last={index === open.length - 1} />) : <Text shade="soft">You have no partners to share with. The photo stays with you.</Text>;
         }}
       </Loaded>
-      <Button look="quiet" onPress={() => router.back()}>Keep it to myself</Button>
+      <Button look="quiet" onPress={leave}>Keep it to myself</Button>
     </SheetBody>
   );
 }

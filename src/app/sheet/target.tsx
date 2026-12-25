@@ -1,4 +1,4 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Stepper } from '@/components/ui/stepper';
 import { Text } from '@/components/ui/text';
 import { useProfile } from '@/features/data';
 import { targetAsk } from '@/features/workouts/asks';
+import { leave } from '@/lib/leave';
 import type { ExerciseDraft } from '@/services/schemas';
 import { loadValue, toKg, weightStep } from '@/lib/shared';
 
@@ -19,7 +20,7 @@ export default function TargetSheet() {
   if (!asked || !draft) return <Redirect href="/today" />;
   const change = (part: Partial<ExerciseDraft>) => setDraft({ ...draft, ...part });
   const answer = (given: ExerciseDraft | 'remove') => {
-    router.back();
+    leave();
     asked.answer(given);
   };
   return (

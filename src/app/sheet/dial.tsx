@@ -1,4 +1,4 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { Button, ButtonRow } from '@/components/ui/button';
 import { Choices } from '@/components/ui/chips';
@@ -7,6 +7,7 @@ import { SheetBody } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { dialAsk, type DialAnswer } from '@/features/workouts/asks';
 import { Dial } from '@/features/workouts/dial';
+import { leave } from '@/lib/leave';
 import { formatDuration, type SetReason, setReasonLabels, setReasons } from '@/lib/shared';
 
 /** "Did less or more": how many it really were, and why, for whoever wants to say. */
@@ -19,7 +20,7 @@ export default function DialSheet() {
   const time = kind === 'time';
   const less = done < target;
   const answer = (given: DialAnswer) => {
-    router.back();
+    leave();
     asked.answer(given);
   };
   const shown = time ? formatDuration(done) : String(done);
@@ -32,7 +33,7 @@ export default function DialSheet() {
       {less && reason === 'pain' ? <Notice>If it hurts, it is fine to stop this exercise.</Notice> : null}
       <Button size="big" plate={colour} onPress={() => answer({ done, reason: less ? reason : null, note, stop: false })}>{less ? `Save ${shown} of ${goal}` : done > target ? `Save ${shown}, ${time ? formatDuration(done - target) : done - target} more` : `Save ${shown}`}</Button>
       {less && reason === 'pain' ? <Button look="secondary" onPress={() => answer({ done, reason, note, stop: true })}>Stop this exercise</Button> : (
-        <ButtonRow even><Button look="quiet" onPress={() => answer('skip')}>Skip this set</Button><Button look="quiet" onPress={() => router.back()}>Cancel</Button></ButtonRow>
+        <ButtonRow even><Button look="quiet" onPress={() => answer('skip')}>Skip this set</Button><Button look="quiet" onPress={leave}>Cancel</Button></ButtonRow>
       )}
     </SheetBody>
   );

@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, ButtonRow } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import { takePhoto } from '@/features/camera/take-photo';
 import { explain } from '@/lib/errors';
 import { feel } from '@/lib/haptics';
 import { newId } from '@/lib/ids';
+import { leave } from '@/lib/leave';
 import { choosePhoto } from '@/lib/photos';
 import { cleanAiFood, formatNumber, fromClock, mealSlots, type MealSlot, mealTotals, toClock } from '@/lib/shared';
 import type { PhotoFile } from '@/services/client';
@@ -53,7 +54,7 @@ export default function AddMeal() {
     const time = params.day && params.day !== today ? fromClock(`${params.day}T${toClock(new Date(), me.time_zone).slice(11)}`, me.time_zone) : new Date();
     await saveMeal({ id, name: meal.name, slot: meal.slot, eaten_at: time.toISOString(), is_favourite: meal.favourite, estimated_by_ai: draft?.ai ?? false, items: meal.items });
     if (photo) await uploadPhoto(photo, { purpose: 'meal', meal_id: id });
-  }, { refresh: [keys.meals, keys.ideas, keys.dashboard], done: 'Meal saved', onDone: () => router.back() });
+  }, { refresh: [keys.meals, keys.ideas, keys.dashboard], done: 'Meal saved', onDone: leave });
 
   const opened = useRef(false);
   useEffect(() => {

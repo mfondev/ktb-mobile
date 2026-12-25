@@ -14,6 +14,7 @@ import { exercisesAsk, targetAsk } from '@/features/workouts/asks';
 import { draftOf } from '@/features/workouts/drafts';
 import { describeTarget } from '@/features/workouts/target';
 import { feel } from '@/lib/haptics';
+import { leave } from '@/lib/leave';
 import type { ExerciseDraft, Template } from '@/services/schemas';
 import { createSession, inviteToSession } from '@/services/sessions';
 import { removeWorkout, saveWorkout } from '@/services/workouts';
@@ -50,8 +51,8 @@ function Builder({ first, from, saved }: { first: Mode; from?: Template; saved: 
   const [choice, setPartner] = useState<string | null>();
   const partner = choice === undefined ? (accepted.length === 1 ? (accepted[0]?.id ?? null) : null) : choice;
 
-  const save = useAct(() => saveWorkout(from?.id ?? null, { name: name.trim() || 'Workout', note: from?.note ?? null, exercises: items }), { refresh: [keys.workouts], done: 'Workout saved', onDone: () => router.back() });
-  const remove = useAct(() => removeWorkout(from?.id ?? ''), { refresh: [keys.workouts], done: 'Workout deleted', onDone: () => router.back() });
+  const save = useAct(() => saveWorkout(from?.id ?? null, { name: name.trim() || 'Workout', note: from?.note ?? null, exercises: items }), { refresh: [keys.workouts], done: 'Workout saved', onDone: leave });
+  const remove = useAct(() => removeWorkout(from?.id ?? ''), { refresh: [keys.workouts], done: 'Workout deleted', onDone: leave });
   const start = useAct(async () => {
     const { id } = await createSession({ name: name.trim() || 'Workout', mode: mode === 'save' ? 'solo' : mode, exercises: items });
     if (together && partner) await inviteToSession(id, partner);

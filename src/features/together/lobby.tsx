@@ -11,6 +11,7 @@ import { keys, useAct, usePartners, useProfile } from '@/features/data';
 import { activeExercises, describeTarget } from '@/features/workouts/target';
 import { workoutLink } from '@/features/invite/links';
 import { feel } from '@/lib/haptics';
+import { leave } from '@/lib/leave';
 import type { SessionView } from '@/services/schemas';
 import { cancelInvite, inviteToSession, leaveSession, startSession } from '@/services/sessions';
 import { useColours } from '@/theme';
@@ -33,7 +34,7 @@ export function Lobby({ view, mine, theirs, partner, online }: LobbyProps) {
   const invite = useAct((id: string) => inviteToSession(view.id, id), { refresh });
   const cancel = useAct(() => cancelInvite(view.id), { refresh });
   const start = useAct(() => startSession(view.id), { refresh, onDone: () => feel.heavy() });
-  const leave = useAct(() => leaveSession(view.id), { refresh, onDone: () => router.back() });
+  const leaveWorkout = useAct(() => leaveSession(view.id), { refresh, onDone: leave });
   const lead = view.lead_id === me.id;
   const joined = partner === 'here' || partner === 'away' || partner === 'finished';
   const later = view.mode === 'later';
@@ -44,11 +45,11 @@ export function Lobby({ view, mine, theirs, partner, online }: LobbyProps) {
     : partner === 'invited' ? 'They get the invitation in KTB. You can start without them, and they can still join.' : 'Invite a partner, or share the link with someone new.';
   const accepted = partners.data?.filter((person) => person.status === 'accepted') ?? [];
   const share = () => view.invite_token && void Share.share({ message: `Lift with me on KTB: ${view.name}. ${workoutLink(view.invite_token)}` });
-  const confirmLeave = () => Alert.alert('Leave this workout?', lead && joined ? `${name} becomes the lead and can go on.` : 'The workout is closed.', [{ text: 'Stay', style: 'cancel' }, { text: 'Leave', style: 'destructive', onPress: () => leave.mutate() }]);
+  const confirmLeave = () => Alert.alert('Leave this workout?', lead && joined ? `${name} becomes the lead and can go on.` : 'The workout is closed.', [{ text: 'Stay', style: 'cancel' }, { text: 'Leave', style: 'destructive', onPress: () => leaveWorkout.mutate() }]);
   const actions = (
     <>
       {lead || later ? <Button size="done" plate={mine.colour} busy={start.isPending} onPress={() => start.mutate()}>{joined || later ? 'Start' : 'Start without them'}</Button> : <Notice>{`${name || 'Your partner'} is the lead. The workout opens here when it starts.`}</Notice>}
-      <Button look="quiet" busy={leave.isPending} onPress={confirmLeave}>Leave workout</Button>
+      <Button look="quiet" busy={leaveWorkout.isPending} onPress={confirmLeave}>Leave workout</Button>
     </>
   );
   return (

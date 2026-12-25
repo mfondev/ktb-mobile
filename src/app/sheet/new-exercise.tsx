@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Choices } from '@/components/ui/chips';
@@ -7,6 +7,7 @@ import { SheetScroll } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { keys, useAct, useExercises } from '@/features/data';
 import { explain } from '@/lib/errors';
+import { leave } from '@/lib/leave';
 import { equipmentKinds, equipmentLabels, type ExerciseKind, muscleGroups, muscleLabels } from '@/lib/shared';
 import { createExercise, type NewExercise, updateExercise } from '@/services/workouts';
 
@@ -16,7 +17,7 @@ export default function NewExerciseSheet() {
   const [exercise, setExercise] = useState<NewExercise>(() => ({ name: known?.name ?? '', muscle_group: known?.muscle_group ?? 'chest', equipment: known?.equipment ?? 'barbell', kind: known?.kind ?? 'reps', instructions: known?.instructions ?? '' }));
   const [error, setError] = useState<string>();
   const change = (part: Partial<NewExercise>) => { setError(undefined); setExercise((before) => ({ ...before, ...part })); };
-  const save = useAct((input: NewExercise) => (id ? updateExercise(id, input) : createExercise(input)), { refresh: [keys.exercises], done: id ? 'Exercise changed' : 'Exercise added', quiet: true, onDone: () => router.back() });
+  const save = useAct((input: NewExercise) => (id ? updateExercise(id, input) : createExercise(input)), { refresh: [keys.exercises], done: id ? 'Exercise changed' : 'Exercise added', quiet: true, onDone: leave });
   const submit = () => {
     const name = exercise.name.trim();
     if (!name) return setError('Give it a name');

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import { PhotoChoice } from '@/features/account/photo-choice';
 import { keys, useAct, useProfile } from '@/features/data';
 import { codeOf, explain } from '@/lib/errors';
+import { leave } from '@/lib/leave';
 import { usernameSchema } from '@/lib/shared';
 import type { PhotoFile } from '@/services/client';
 import { uploadPhoto } from '@/services/photos';
@@ -31,7 +31,7 @@ function Form({ me }: { me: Profile }) {
   const save = useAct(async (wanted: string) => {
     await updateMe({ name: name.trim(), username: wanted, goal: goal.trim() || null, plate_colour: plate });
     if (photo) await uploadPhoto(photo, { purpose: 'avatar' });
-  }, { refresh: [keys.me, keys.dashboard], done: 'Profile saved', quiet: true, onDone: () => router.back() });
+  }, { refresh: [keys.me, keys.dashboard], done: 'Profile saved', quiet: true, onDone: leave });
   const submit = () => {
     const checked = usernameSchema.safeParse(username);
     const found = { name: name.trim() ? undefined : 'Enter your name', username: checked.success ? undefined : checked.error.issues[0]?.message };

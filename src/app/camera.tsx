@@ -12,6 +12,7 @@ import { type CameraUse, cameraClosed, photoTaken } from '@/features/camera/take
 import { useBodyPhotos } from '@/features/data';
 import { usePrivateScreen } from '@/features/progress/private';
 import { feel } from '@/lib/haptics';
+import { leave } from '@/lib/leave';
 import { choosePhoto } from '@/lib/photos';
 import type { PhotoFile } from '@/services/client';
 import { photoSource } from '@/services/photos';
@@ -41,7 +42,7 @@ export default function CameraScreen() {
   const give = (photo: PhotoFile) => {
     // The one who asked must get the photo before this screen is gone.
     photoTaken(photo);
-    router.back();
+    leave();
   };
   const take = async () => {
     if (!camera.current || busy) return;
@@ -69,7 +70,7 @@ export default function CameraScreen() {
     router.replace(invite[1] === 'partner' ? { pathname: '/invite/partner/[token]', params: { token: invite[2] } } : { pathname: '/invite/workout/[token]', params: { token: invite[2] } });
   };
   const reads = use === 'code';
-  const close = <IconButton icon="x" label="Close the camera" colour={cameraColours.white} fill={cameraColours.shade} onPress={() => router.back()} />;
+  const close = <IconButton icon="x" label="Close the camera" colour={cameraColours.white} fill={cameraColours.shade} onPress={leave} />;
   const others = reads ? null : (
     <>
       <Button look="secondary" icon="image" onPress={() => void choose()}>Choose a photo</Button>

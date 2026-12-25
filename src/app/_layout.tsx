@@ -1,17 +1,19 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack, ThemeProvider } from 'expo-router';
+import { router, Stack, ThemeProvider, useCanGoBack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { IconButton } from '@/components/ui/button';
 import { ToastHost } from '@/components/ui/toast';
 import { usePendingLink } from '@/features/account/pending-link';
 import { useSync } from '@/features/workouts/sync';
 import { queryClient, refreshOnReturn } from '@/lib/query-client';
 import { watchConnection } from '@/stores/connection';
+import { usePreferences } from '@/stores/preferences';
 import { useLogin } from '@/stores/session';
 import { fontFiles, useColours, useNavigationTheme, useThemeChoice, watchAccess } from '@/theme';
 import { useSheetOptions, useStackOptions } from '@/theme/navigation';
@@ -40,9 +42,16 @@ function useAccessReady(): boolean {
   return ready;
 }
 
+/** For a screen that a link opened. There is nothing to go back to, so it leads to Today. */
+const HomeButton = () => <IconButton icon="x" label="Close" onPress={() => router.replace('/')} />;
+
 function Screens() {
   const loggedIn = useLogin((state) => state.token !== null);
   const hasProfile = useLogin((state) => state.hasProfile);
+  const introSeen = usePreferences((state) => state.introSeen);
+  // Where someone belongs when a screen is not, or is no longer, for them. A login that runs out leads here too.
+  const home = loggedIn ? (hasProfile ? '(tabs)' : 'welcome') : introSeen ? 'login' : 'onboarding';
+  const canGoBack = useCanGoBack();
   const options = useStackOptions();
   const sheet = useSheetOptions();
   const tallSheet = useSheetOptions([1]);
@@ -52,17 +61,17 @@ function Screens() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="auto" />
-      <Stack screenOptions={options}>
+      <Stack screenOptions={canGoBack ? options : { ...options, headerLeft: HomeButton }}>
         <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
-        <Stack.Protected guard={!loggedIn}>
+        <Stack.Protected guard={!loggedIn} redirectTo={home}>
           <Stack.Screen name="login" options={{ headerShown: false, animation: 'none', gestureEnabled: false }} />
           <Stack.Screen name="verify" options={{ title: '' }} />
         </Stack.Protected>
-        <Stack.Protected guard={loggedIn && !hasProfile}>
+        <Stack.Protected guard={loggedIn && !hasProfile} redirectTo={home}>
           <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
         </Stack.Protected>
-        <Stack.Protected guard={loggedIn && hasProfile}>
+        <Stack.Protected guard={loggedIn && hasProfile} redirectTo={home}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back', animation: 'fade' }} />
           <Stack.Screen name="workout/new" options={{ title: 'New workout' }} />
           <Stack.Screen name="workout/[id]" options={{ headerShown: false }} />

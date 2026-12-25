@@ -1,4 +1,4 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Choices } from '@/components/ui/chips';
@@ -7,6 +7,7 @@ import { SwitchRow } from '@/components/ui/row';
 import { SheetScroll } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { keys, useAct } from '@/features/data';
+import { leave } from '@/lib/leave';
 import { type ReportReason, reportReasons } from '@/lib/shared';
 import { blockPerson, reportPerson } from '@/services/partners';
 
@@ -20,7 +21,7 @@ export default function ReportSheet() {
     if (!user || !reason) return;
     await reportPerson({ user_id: user, reason, details: details.trim() || null, message_id: message ?? null });
     if (block) await blockPerson(user);
-  }, { refresh: [keys.partners, keys.chats, keys.blocked, keys.dashboard], done: 'Report sent', onDone: () => router.back() });
+  }, { refresh: [keys.partners, keys.chats, keys.blocked, keys.dashboard], done: 'Report sent', onDone: leave });
   if (!user) return <Redirect href="/partners" />;
   return (
     <SheetScroll title={`Report ${name}`} footer={<Button size="big" disabled={!reason} busy={send.isPending} onPress={() => send.mutate()}>Send report</Button>}>

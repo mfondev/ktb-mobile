@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { SheetScroll } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { keys, useAct, useMeasurements, useProfile } from '@/features/data';
 import { latestOf, type Part, parts } from '@/features/progress/parts';
+import { leave } from '@/lib/leave';
 import { formatLength, formatNumber, fromCm, toCm } from '@/lib/shared';
 import { addMeasurement, changeMeasurement, removeMeasurement } from '@/services/progress';
 import type { Measurement } from '@/services/schemas';
@@ -34,8 +35,8 @@ function Form({ entry, all }: { entry?: Measurement; all: Measurement[] }) {
   const save = useAct(() => {
     const body = { waist_cm: valueOf('waist_cm'), chest_cm: valueOf('chest_cm'), hips_cm: valueOf('hips_cm'), arms_cm: valueOf('arms_cm'), thighs_cm: valueOf('thighs_cm'), neck_cm: valueOf('neck_cm'), note: note.trim() || null, measured_at: entry?.measured_at ?? new Date().toISOString() };
     return entry ? changeMeasurement(entry.id, body) : addMeasurement(body);
-  }, { refresh, done: 'Measurements saved', onDone: () => router.back() });
-  const remove = useAct(() => removeMeasurement(entry?.id ?? ''), { refresh, done: 'Entry deleted', onDone: () => router.back() });
+  }, { refresh, done: 'Measurements saved', onDone: leave });
+  const remove = useAct(() => removeMeasurement(entry?.id ?? ''), { refresh, done: 'Entry deleted', onDone: leave });
   const submit = () => {
     const values = parts.map(({ key }) => valueOf(key)).filter((value) => value !== null);
     if (!values.length) return setError('Fill in at least one');

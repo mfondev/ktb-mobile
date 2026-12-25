@@ -10,6 +10,7 @@ import { Empty, Loaded } from '@/components/ui/state';
 import { Text } from '@/components/ui/text';
 import { keys, useAct, useExerciseHistory, useExercises, useProfile } from '@/features/data';
 import { showShortDate } from '@/lib/dates';
+import { leave } from '@/lib/leave';
 import { equipmentLabels, formatDuration, formatLoad, formatWeight, muscleLabels } from '@/lib/shared';
 import type { HistoryPoint } from '@/services/schemas';
 import { deleteExercise } from '@/services/workouts';
@@ -24,7 +25,7 @@ export default function ExerciseScreen() {
   const exercises = useExercises();
   const history = useExerciseHistory(id);
   const [chosen, setChosen] = useState<Measure>();
-  const remove = useAct(() => deleteExercise(id), { refresh: [keys.exercises], done: 'Exercise deleted', onDone: () => router.back() });
+  const remove = useAct(() => deleteExercise(id), { refresh: [keys.exercises], done: 'Exercise deleted', onDone: leave });
   const show: Record<Measure, (value: number) => string> = { weight: (value) => formatLoad(value, unit), reps: (value) => `${Math.round(value)} reps`, time: (value) => formatDuration(Math.round(value)), volume: (value) => formatWeight(value, unit, 0) };
   return (
     <Screen>

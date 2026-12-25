@@ -13,6 +13,7 @@ import { showSet } from '@/features/workouts/shown-set';
 import { activeExercises, describeTarget, nextSetOf, resultOf } from '@/features/workouts/target';
 import { useSession, useSessionActions } from '@/features/workouts/use-session';
 import { takePhoto } from '@/features/camera/take-photo';
+import { leave } from '@/lib/leave';
 import type { ExerciseDraft, SessionExercise } from '@/services/schemas';
 import { uploadPhoto } from '@/services/photos';
 import { addExercise, changeExercise, leaveSession, letPartnerAdd, noteSession, passLead, removeExercise } from '@/services/sessions';
@@ -30,7 +31,7 @@ export default function PlanSheet() {
   const pass = useAct(() => passLead(id), { refresh, done: 'Your partner is the lead now' });
   const note = useAct((text: string) => noteSession(id, text.trim() || null), { refresh, done: 'Note saved' });
   const photo = useAct((file: Parameters<typeof uploadPhoto>[0]) => uploadPhoto(file, { purpose: 'session', session_id: id }), { refresh, done: 'Photo added' });
-  const leave = useAct(() => leaveSession(id), { refresh: [keys.dashboard, keys.history, keys.session(id)], onDone: () => router.dismissTo('/today') });
+  const leaveWorkout = useAct(() => leaveSession(id), { refresh: [keys.dashboard, keys.history, keys.session(id)], onDone: () => router.dismissTo('/today') });
   if (!view) return <SheetScroll title="Workout"><Empty title="This workout is not here">Open it again from Today.</Empty></SheetScroll>;
   const { mine, theirs } = sidesOf(view, me.id);
   const lead = view.lead_id === me.id;
@@ -39,10 +40,10 @@ export default function PlanSheet() {
   const exercises = activeExercises(view);
   const go = (exercise: SessionExercise) => {
     showSet(id, { exercise: exercise.id, set: nextSetOf(view, me.id, exercise.id)?.set ?? 1 });
-    router.back();
+    leave();
   };
   const finish = () => {
-    router.back();
+    leave();
     actions.finish();
   };
   const left = exercises.some((exercise) => Array.from({ length: exercise.target_sets }, (_, index) => index + 1).some((set) => !resultOf(view, me.id, exercise.id, set)));
@@ -68,7 +69,7 @@ export default function PlanSheet() {
       </Section>
       <View style={styles.end}>
         <Button size="big" onPress={() => (left ? Alert.alert('Finish now?', 'The sets that are left stay empty.', [{ text: 'Go on', style: 'cancel' }, { text: 'Finish', onPress: finish }]) : finish())}>Finish workout</Button>
-        <Button look="danger" busy={leave.isPending} onPress={() => Alert.alert('Leave this workout?', theirs && joined ? `${theirs.member.name} can go on. Your finished sets are kept.` : 'Your finished sets are kept.', [{ text: 'Stay', style: 'cancel' }, { text: 'Leave', style: 'destructive', onPress: () => leave.mutate() }])}>Leave workout</Button>
+        <Button look="danger" busy={leaveWorkout.isPending} onPress={() => Alert.alert('Leave this workout?', theirs && joined ? `${theirs.member.name} can go on. Your finished sets are kept.` : 'Your finished sets are kept.', [{ text: 'Stay', style: 'cancel' }, { text: 'Leave', style: 'destructive', onPress: () => leaveWorkout.mutate() }])}>Leave workout</Button>
       </View>
     </SheetScroll>
   );
